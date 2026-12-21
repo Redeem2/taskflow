@@ -10,7 +10,8 @@
     "typecheck": "tsc --project tsconfig.json",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/domain.test.mjs",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "assets:brand": "node scripts/generate-brand.mjs"
   },
   "keywords": [],
   "author": "",

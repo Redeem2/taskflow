@@ -144,95 +144,150 @@
           </div>
         </header>
 
-        <section class="view active" id="overviewView">
+        <section
+          class="view active"
+          id="overviewView"
+          aria-label="Home dashboard"
+        >
           <div class="hero-row">
             <div>
-              <p class="muted">MONDAY'S MOMENTUM</p>
-              <h2>Make room for what matters.</h2>
+              <p class="muted" id="dayHeading">YOUR DAILY OVERVIEW</p>
+              <h2>A clear view of what’s ahead.</h2>
             </div>
-            <button class="primary-btn" id="quickAddBtn">＋ Add task</button>
+            <button class="primary-btn" id="quickAddBtn">
+              <span class="icon icon-plus" aria-hidden="true"></span>Add task
+            </button>
           </div>
-          <div class="stats-grid">
-            <article class="stat-card accent">
-              <span class="stat-icon">✦</span>
-              <div>
+          <div class="home-grid">
+            <div class="stats-grid" aria-label="This week at a glance">
+              <article class="stat-card">
+                <div class="stat-top">
+                  <small>Weekly completion</small
+                  ><span class="icon icon-complete" aria-hidden="true"></span>
+                </div>
                 <strong id="completionStat">0%</strong
-                ><small>Weekly completion</small>
-              </div>
-              <span class="trend">↗ 0%</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon purple">◷</span>
-              <div>
-                <strong id="focusStat">0h</strong><small>Focus time</small>
-              </div>
-              <span class="trend neutral">This week</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon orange">⌁</span>
-              <div>
-                <strong id="workoutStat">0</strong
-                ><small>Workouts logged</small>
-              </div>
-              <span class="trend">of 4 goal</span>
-            </article>
-          </div>
-          <div class="dashboard-grid">
+                ><small id="completionDetail">0 of 0 tasks this week</small>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <small>Due today</small
+                  ><span class="icon icon-tasks" aria-hidden="true"></span>
+                </div>
+                <strong id="dueStat">0</strong><small>Tasks still open</small>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <small>Training time</small
+                  ><span class="icon icon-timer" aria-hidden="true"></span>
+                </div>
+                <strong id="focusStat"
+                  >0<span class="stat-unit"> min</span></strong
+                ><small>This week</small>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <small>Sessions logged</small
+                  ><span class="icon icon-train" aria-hidden="true"></span>
+                </div>
+                <strong id="workoutStat"
+                  >0<span class="stat-unit"> / 4</span></strong
+                ><small>Weekly training goal</small>
+              </article>
+            </div>
             <article class="card progress-card">
               <div class="card-head">
                 <div>
                   <p class="muted">LAST 7 DAYS</p>
                   <h3>Productivity pulse</h3>
                 </div>
-                <span class="pill success">Live from your tasks</span>
+                <span class="pill"
+                  ><span class="legend-dot" aria-hidden="true"></span
+                  >Completion</span
+                >
               </div>
-              <div class="chart" id="weeklyChart"></div>
-              <div class="chart-labels">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
-                ><span>Fri</span><span>Sat</span><span>Sun</span>
+              <div class="chart-summary">
+                <strong id="pulseTotal">0</strong
+                ><span class="muted">tasks completed</span
+                ><span class="muted chart-context">By due date</span>
               </div>
+              <div
+                class="chart"
+                id="weeklyChart"
+                role="img"
+                aria-label="Task completion over the last seven days"
+              ></div>
+              <div
+                class="chart-labels"
+                id="chartLabels"
+                aria-hidden="true"
+              ></div>
+              <p class="chart-foot muted" id="chartFoot">
+                Add tasks to start your record.
+              </p>
             </article>
-          </div>
-          <div class="dashboard-grid">
             <article class="card timeline-card">
               <div class="card-head">
                 <div>
-                  <p class="muted">UP NEXT</p>
+                  <p class="muted">ON THE AGENDA</p>
                   <h3>Today’s timeline</h3>
                 </div>
-                <button class="text-btn" data-view="tasks">View all →</button>
+                <a class="text-btn" href="#/tasks"
+                  >View tasks<span
+                    class="icon icon-arrow"
+                    aria-hidden="true"
+                  ></span
+                ></a>
               </div>
               <div class="timeline" id="timelineList"></div>
             </article>
-          </div>
-          <div class="dashboard-grid lower">
             <article class="card task-card">
               <div class="card-head">
                 <div>
-                  <p class="muted">OPEN TASKS</p>
+                  <p class="muted">YOUR NEXT STEPS</p>
                   <h3>Keep moving</h3>
                 </div>
-                <button class="text-btn" data-view="tasks">Manage →</button>
+                <a class="text-btn" href="#/tasks"
+                  >Manage<span class="icon icon-arrow" aria-hidden="true"></span
+                ></a>
               </div>
               <div id="overviewTasks"></div>
             </article>
             <article class="card workout-card">
               <div class="card-head">
                 <div>
-                  <p class="muted">FITNESS</p>
+                  <p class="muted">CONSISTENCY OVER INTENSITY</p>
                   <h3>Training this week</h3>
                 </div>
-                <button class="text-btn" data-view="workouts">
-                  Log workout →
-                </button>
+                <a class="text-btn" href="#/train" aria-label="View training"
+                  ><span class="icon icon-arrow" aria-hidden="true"></span
+                ></a>
               </div>
               <div class="workout-summary">
-                <div class="ring"><span id="workoutRing">3/4</span></div>
+                <div class="ring"><span id="workoutRing">0/4</span></div>
                 <div>
-                  <strong>You're on a roll</strong>
-                  <p class="muted">One more session to hit your weekly goal.</p>
-                  <div class="mini-progress"><i style="width: 75%"></i></div>
+                  <strong id="trainingTitle">Your week starts here.</strong>
+                  <p class="muted" id="trainingDetail">
+                    Log your first session. Your weekly goal is 4.
+                  </p>
                 </div>
+              </div>
+              <progress
+                class="goal-progress"
+                id="homeGoal"
+                max="4"
+                value="0"
+                aria-label="Weekly training goal"
+              >
+                0 of 4
+              </progress>
+              <div class="training-foot">
+                <span class="muted" id="weekLabel">THIS WEEK</span
+                ><button class="text-btn" id="homeLogWorkout">
+                  Log a session<span
+                    class="icon icon-plus"
+                    aria-hidden="true"
+                  ></span>
+                </button>
               </div>
             </article>
           </div>
@@ -286,15 +341,21 @@
             <article class="card workout-hero">
               <p class="muted">WEEKLY GOAL</p>
               <div class="big-number">
-                <strong id="workoutBig">3</strong><span>/ 4 sessions</span>
+                <strong id="workoutBig">0</strong><span>/ 4 sessions</span>
               </div>
-              <div class="goal-bar"><i id="goalBar"></i></div>
-              <p class="muted">You're 75% of the way there. Keep it up.</p>
-              <div class="workout-types">
-                <span>Strength <b>2</b></span
-                ><span>Cardio <b>1</b></span
-                ><span>Mobility <b>0</b></span>
-              </div>
+              <progress
+                class="goal-progress"
+                id="goalBar"
+                max="4"
+                value="0"
+                aria-label="Weekly training goal"
+              >
+                0 of 4
+              </progress>
+              <p class="muted" id="workoutGoalCopy">
+                Log your first session. Your weekly goal is 4.
+              </p>
+              <div class="workout-types" id="workoutTypes"></div>
             </article>
             <article class="card">
               <div class="card-head">
@@ -463,6 +524,6 @@
         ><button class="primary-btn full" type="submit">Save workout</button>
       </form>
     </dialog>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

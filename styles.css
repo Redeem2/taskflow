@@ -1492,3 +1492,209 @@ label {
     height: 20px;
   }
 }
+
+/* Home: one twelve-column grid, with an uninterrupted KPI strip. */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.home-grid .stats-grid {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.home-grid .stat-card {
+  display: grid;
+  gap: 14px;
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 22px 24px;
+}
+.home-grid .stat-card:last-child {
+  border-right: 0;
+}
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stat-top .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+}
+.stat-unit {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: -0.3px;
+}
+.home-grid .progress-card,
+.home-grid .task-card {
+  grid-column: span 7;
+}
+.home-grid .timeline-card,
+.home-grid .workout-card {
+  grid-column: span 5;
+}
+.home-grid .progress-card,
+.home-grid .timeline-card {
+  min-height: 332px;
+}
+.home-grid .task-card,
+.home-grid .workout-card {
+  min-height: 258px;
+}
+.legend-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--accent-red);
+  border-radius: 50%;
+}
+.chart-summary {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 28px;
+}
+.chart-summary strong {
+  font-size: 27px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.7px;
+}
+.chart-summary .muted {
+  font-size: 11px;
+  margin: 0;
+}
+.chart-context {
+  margin-left: auto !important;
+}
+.progress-card .chart {
+  height: 116px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.bar {
+  min-height: 2px;
+}
+.chart-labels .current {
+  color: var(--text-accent);
+}
+.chart-foot {
+  font-size: 10px;
+  margin: 18px 0 0;
+}
+.card-head .text-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+.timeline .empty-state {
+  min-height: 190px;
+  padding-top: 0;
+}
+.goal-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--bg-raised);
+  color: var(--accent-red);
+  margin: 24px 0 0;
+}
+.goal-progress::-webkit-progress-bar {
+  background: var(--bg-raised);
+  border-radius: 4px;
+}
+.goal-progress::-webkit-progress-value {
+  background: var(--accent-red);
+  border-radius: 4px;
+}
+.goal-progress::-moz-progress-bar {
+  background: var(--accent-red);
+  border-radius: 4px;
+}
+.training-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.training-foot .muted {
+  font-size: 10px;
+  margin: 0;
+}
+.training-foot .text-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+.workout-hero .goal-progress {
+  margin-bottom: 16px;
+}
+@media (max-width: 1100px) {
+  .home-grid .stat-card {
+    padding: 18px;
+  }
+  .home-grid .progress-card,
+  .home-grid .timeline-card,
+  .home-grid .task-card,
+  .home-grid .workout-card {
+    grid-column: span 6;
+  }
+  .stat-top .icon {
+    display: none;
+  }
+  .chart-context {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .home-grid {
+    gap: 12px;
+  }
+  .home-grid .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-grid .stat-card {
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 12px;
+  }
+  .home-grid .stat-card:nth-child(2n) {
+    border-right: 0;
+  }
+  .home-grid .stat-card:nth-child(n + 3) {
+    border-bottom: 0;
+  }
+  .home-grid .progress-card,
+  .home-grid .timeline-card,
+  .home-grid .task-card,
+  .home-grid .workout-card {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .home-grid .progress-card {
+    min-height: 300px;
+  }
+  .timeline .empty-state {
+    min-height: 160px;
+  }
+  .stat-top .icon {
+    display: block;
+  }
+  .hero-row > div > .muted {
+    font-size: 9px;
+  }
+}

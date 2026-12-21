@@ -1,3 +1,4 @@
+import { mountPlatform } from "./client/platform-ui.mjs";
 import { createMotion } from "./motion.mjs";
 import { createStore } from "./storage.mjs";
 import {
@@ -72,6 +73,31 @@ const newId = () =>
   );
 
 const motion = createMotion();
+
+const workspaceDrafts = new Map();
+let renderedWorkspace = store.activeId;
+const platform = mountPlatform({
+  store,
+  getState: () => data,
+  save: () => persistAndRender(),
+  onSwitch: async () => {
+    workspaceDrafts.set(renderedWorkspace, {
+      drafts: new Map(noteDrafts),
+      selectedNoteId,
+    });
+    renderedWorkspace = store.activeId;
+    noteDrafts.clear();
+    const previous = workspaceDrafts.get(renderedWorkspace);
+    for (const [id, draft] of previous?.drafts || []) noteDrafts.set(id, draft);
+    selectedNoteId = previous?.selectedNoteId;
+    data = await store.load();
+    if (selectedNoteId === undefined) selectedNoteId = data.notes[0]?.id;
+    intentionEdited = false;
+    loadMotivation();
+    loadNote();
+    render();
+  },
+});
 
 function captureFocus() {
   const active = document.activeElement;
@@ -201,6 +227,7 @@ function render() {
   $("#reminderToggle").setAttribute("aria-checked", String(data.reminders));
   bindDynamic();
   refreshMetrics();
+  platform.refresh();
   motion.refresh();
   restoreFocus();
 }
@@ -475,10 +502,10 @@ $("#workoutForm").onsubmit = (event) => {
   persistAndRender();
 };
 $("#taskFilter").onchange = render;
-$$(".segmented button").forEach(
+$$("[data-range]").forEach(
   (b) =>
     (b.onclick = () => {
-      $$(".segmented button").forEach((button) => {
+      $$("[data-range]").forEach((button) => {
         const active = button === b;
         button.classList.toggle("selected", active);
         button.setAttribute("aria-pressed", String(active));
@@ -570,48 +597,18 @@ field("#motivationText").oninput = () => {
   $("#motivationStatus").textContent = "Unsaved changes";
 };
 async function loadMotivation() {
-  try {
-    field("#motivationText").value =
-      localStorage.getItem("taskflow-motivation") || "";
-  } catch {
-    /* Browser storage is optional. */
-  }
-  try {
-    const response = await fetch("/api/motivation", { cache: "no-store" });
-    if (!response.ok) throw new Error("Load failed");
-    const result = await response.json();
-    if (!intentionEdited) field("#motivationText").value = result.text || "";
-    $("#motivationStatus").textContent = intentionEdited
-      ? "Unsaved changes"
-      : "Saved to your workspace";
-  } catch {
-    $("#motivationStatus").textContent = "Using this device · offline";
-  }
+  if (!intentionEdited) field("#motivationText").value = data.intention || "";
+  $("#motivationStatus").textContent = intentionEdited
+    ? "Unsaved changes"
+    : "Workspace intention";
 }
 async function saveMotivation() {
-  const text = field("#motivationText").value;
-  let locallySaved = false;
-  try {
-    localStorage.setItem("taskflow-motivation", text);
-    locallySaved = true;
-  } catch {
-    /* Report remote failure if both stores fail. */
-  }
-  $("#motivationStatus").textContent = "Saving…";
-  try {
-    const response = await fetch("/api/motivation", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    if (!response.ok) throw new Error("Save failed");
-    if (field("#motivationText").value === text)
-      $("#motivationStatus").textContent = "Saved to your workspace";
-  } catch {
-    $("#motivationStatus").textContent = locallySaved
-      ? "Saved on this device"
-      : "Save failed · keep this tab open";
-  }
+  data.intention = field("#motivationText").value.slice(0, 2000);
+  const saved = await save();
+  intentionEdited = false;
+  $("#motivationStatus").textContent = saved
+    ? "Saved to your workspace"
+    : storageMessage;
 }
 function loadNote() {
   motion.reveal($(".note-editor"));
@@ -721,6 +718,7 @@ render();
 loadMotivation();
 async function hydrate() {
   data = await store.load();
+  loadMotivation();
   if (selectedNoteId === undefined && !noteDrafts.has(undefined))
     selectedNoteId = data.notes[0]?.id;
   loadNote();

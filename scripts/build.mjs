@@ -28,6 +28,7 @@ await Promise.all([
     "motion.mjs",
     "icons",
     "textures",
+    "client",
   ].map((file) => cp(file, `dist/${file}`, { recursive: true })),
 ]);
 await cp("public", "dist/public", { recursive: true });

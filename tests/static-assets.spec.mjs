@@ -46,7 +46,7 @@ for (const [name, directory] of [
       const file = path.resolve(root, relative);
       const permitted =
         entryFiles.has(relative) ||
-        ["public/", "icons/", "textures/"].some((folder) =>
+        ["public/", "icons/", "textures/", "client/"].some((folder) =>
           relative.startsWith(folder),
         );
       if (!permitted || !file.startsWith(root + path.sep)) {

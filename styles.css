@@ -2197,3 +2197,50 @@ dialog[data-dialog-phase="closing"]::backdrop {
 .bottom-nav .active .nav-brand {
   color: var(--accent-red);
 }
+
+/* Workspace controls share the application's quiet card and form grammar. */
+#platformSettings {
+  margin-bottom: 24px;
+}
+#platformSettings .form-grid {
+  margin: 20px 0 14px;
+}
+#platformSettings label,
+.platform-field {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+#platformSettings input,
+#platformSettings select {
+  width: 100%;
+  min-width: 0;
+}
+.action-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 16px 0;
+}
+.action-row > * {
+  min-width: 0;
+}
+.import-label {
+  margin-top: 20px;
+}
+.feedback-panel {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid var(--accent-red);
+  border-radius: 8px;
+  font-size: 12px;
+}
+#platformMessage,
+#importPreview {
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

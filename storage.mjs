@@ -1,124 +1,280 @@
+import {
+  STORAGE_KEY,
+  SCHEMA_VERSION,
+  emptyState,
+  migrateArchive,
+  validateState,
+  mergeStates,
+} from "./client/platform.mjs";
 /** @typedef {import('./domain.mjs').State} State */
-const storageKey = "taskflow-data-v1";
-const pendingKey = `${storageKey}-pending`;
-
-/** @returns {State} */
-const emptyState = () => ({
-  tasks: [],
-  workouts: [],
-  notes: [],
-  reminders: false,
-});
-
-/** @param {unknown} value @returns {value is State} */
-function isState(value) {
-  return (
-    !!value &&
-    typeof value === "object" &&
-    "tasks" in value &&
-    Array.isArray(value.tasks) &&
-    "workouts" in value &&
-    Array.isArray(value.workouts) &&
-    "notes" in value &&
-    Array.isArray(value.notes)
-  );
+/** Local writes are optimistic. Remote adapters implement read/write with revision CAS. */
+export function httpAdapter(base = "/api/workspaces") {
+  return {
+    async read(/** @type {string} */ id) {
+      const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Workspace unavailable");
+      return response.json();
+    },
+    async write(
+      /** @type {string} */ id,
+      /** @type {State} */ state,
+      /** @type {number} */ revision,
+    ) {
+      const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
+          state,
+          revision,
+        }),
+      });
+      const result = await response.json();
+      if (response.status === 409) return { conflict: result };
+      if (!response.ok) throw new Error(result.error || "Sync failed");
+      return result;
+    },
+  };
 }
-
-/** Keep rendering read-only and serialize full-state writes. @param {(message:string)=>void} notify */
-export function createStore(notify) {
-  let cached = emptyState();
-  let pending = false;
-  let storageAvailable = true;
-  let remoteAvailable = false;
-  let revision = 0;
-  let queue = Promise.resolve(false);
+/** @param {(message:string)=>void} notify @param {{storage?:Storage,adapter?:ReturnType<typeof httpAdapter>|null}} [options] */
+export function createStore(notify, options = {}) {
+  /** @type {Storage|undefined} */ let storage;
+  let blocked = false;
+  /** @type {any} */ let archive = migrateArchive(emptyState());
+  let warning = "";
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-    if (isState(saved)) cached = saved;
-    pending = localStorage.getItem(pendingKey) === "true";
-  } catch {
-    storageAvailable = false;
+    storage = options.storage || localStorage;
+    const current = storage.getItem(STORAGE_KEY);
+    const legacy = storage.getItem("taskflow-data-v1");
+    if (current || legacy) {
+      archive = migrateArchive(JSON.parse(current || legacy || "null"));
+      if (!current && legacy) {
+        storage.setItem("taskflow-data-v1-migration-backup", legacy);
+        archive.workspaces[0].pending =
+          storage.getItem("taskflow-data-v1-pending") === "true";
+      }
+    }
+  } catch (error) {
+    blocked = true;
+    warning = `Storage recovery needed: ${error instanceof Error ? error.message : "unreadable backup"}. Export before resetting.`;
   }
-
-  /** @param {State} state @param {boolean} dirty */
-  function cache(state, dirty) {
-    cached = state;
-    pending = dirty;
+  let adapter = options.adapter === undefined ? httpAdapter() : options.adapter;
+  let queue = Promise.resolve(false);
+  let epoch = 0;
+  const current = () =>
+    archive.workspaces.find(
+      (/** @type {any} */ item) => item.id === archive.activeWorkspaceId,
+    );
+  function checkpoint() {
+    if (blocked) {
+      notify(warning);
+      return false;
+    }
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      localStorage.setItem(pendingKey, String(dirty));
-      storageAvailable = true;
+      storage?.setItem(STORAGE_KEY, JSON.stringify(archive));
+      return true;
     } catch {
-      storageAvailable = false;
+      notify("Storage full or unavailable · export a backup before closing");
+      return false;
     }
   }
-
+  /** @param {any} workspace */
+  async function sync(workspace, attempts = 0) {
+    if (attempts > 3) {
+      notify("Workspace is changing elsewhere · retry sync when ready");
+      return false;
+    }
+    if (!adapter || blocked || workspace.conflict) return false;
+    try {
+      const snapshot = structuredClone(workspace.state);
+      const result = await adapter.write(
+        workspace.id,
+        snapshot,
+        workspace.revision,
+      );
+      if (result.conflict) {
+        const remote = result.conflict;
+        const merge = mergeStates(
+          workspace.base || emptyState(),
+          workspace.state,
+          validateState(remote.state),
+        );
+        workspace.revision = remote.revision;
+        workspace.base = remote.state;
+        if (merge.conflicts.length) {
+          workspace.conflict = { remote: remote.state, keys: merge.conflicts };
+          checkpoint();
+          notify(
+            "Sync conflict · review in Settings. Both copies are preserved.",
+          );
+          return false;
+        }
+        // Preserve live object identity used by the current view.
+        Object.assign(workspace.state, merge.state);
+        checkpoint();
+        return sync(workspace, attempts + 1);
+      }
+      workspace.revision = result.revision;
+      workspace.base = snapshot;
+      workspace.pending =
+        JSON.stringify(workspace.state) !== JSON.stringify(snapshot);
+      checkpoint();
+      notify(
+        workspace.pending
+          ? "Saved on this device · sync pending"
+          : "Saved to your workspace",
+      );
+      return true;
+    } catch {
+      notify("Saved on this device · sync pending");
+      return false;
+    }
+  }
   /** @param {State} state */
   function persist(state) {
-    const snapshot = JSON.stringify(state);
-    const version = ++revision;
-    cache(state, true);
-    notify(
-      storageAvailable
-        ? "Saved on this device · sync pending"
-        : "Storage unavailable · keep this tab open",
-    );
-    if (!remoteAvailable) return Promise.resolve(false);
-    queue = queue.then(async () => {
-      try {
-        const response = await fetch("/api/state", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: snapshot,
-        });
-        if (!response.ok) throw new Error("Save failed");
-        if (version === revision) {
-          cache(state, false);
-          notify("Saved to your workspace");
-        }
-        return true;
-      } catch {
-        if (version === revision)
-          notify(
-            storageAvailable
-              ? "Saved on this device · sync pending"
-              : "Save failed · keep this tab open",
-          );
-        return false;
-      }
-    });
+    if (blocked) {
+      notify(warning);
+      return Promise.resolve(false);
+    }
+    validateState(state);
+    const workspace = current();
+    workspace.state = state;
+    workspace.pending = true;
+    const saved = checkpoint();
+    if (!saved) return Promise.resolve(false);
+    notify("Saved on this device · sync pending");
+    queue = queue.then(() => sync(workspace)).catch(() => false);
     return queue;
   }
-
+  /** @returns {Promise<State>} */
   async function load() {
+    const workspace = current(),
+      generation = epoch;
+    if (blocked) {
+      notify(warning);
+      return workspace.state;
+    }
+    if (!adapter) {
+      notify("Local mode · saved on this device");
+      return workspace.state;
+    }
     try {
-      const response = await fetch("/api/state", { cache: "no-store" });
-      if (!response.ok) throw new Error("Load failed");
-      const serverState = await response.json();
-      if (!isState(serverState)) throw new Error("Invalid state");
-      remoteAvailable = true;
-      if (pending) {
-        await persist(cached);
+      const remote = await adapter.read(workspace.id);
+      const state = validateState(remote.state);
+      if (generation !== epoch) return current().state;
+      if (workspace.pending) {
+        queue = queue.then(() => sync(workspace));
+        await queue;
       } else {
-        cache(serverState, false);
+        workspace.state = state;
+        workspace.base = structuredClone(state);
+        workspace.revision = remote.revision;
+        checkpoint();
         notify("Saved to your workspace");
       }
     } catch {
-      remoteAvailable = false;
-      notify(
-        storageAvailable
-          ? "Using this device · offline"
-          : "Storage unavailable · keep this tab open",
-      );
+      notify("Using this device · offline");
     }
-    return cached;
+    return current().state;
   }
-
   return {
     get cached() {
-      return cached;
+      return /** @type {State} */ (current().state);
+    },
+    get workspaces() {
+      return archive.workspaces.map((/** @type {any} */ w) => ({
+        id: w.id,
+        name: w.name,
+      }));
+    },
+    get activeId() {
+      return archive.activeWorkspaceId;
+    },
+    get conflict() {
+      return current().conflict;
+    },
+    get blocked() {
+      return blocked;
     },
     persist,
     load,
+    setAdapter(/** @type {ReturnType<typeof httpAdapter>|null} */ next) {
+      adapter = next;
+    },
+    switchWorkspace(/** @type {string} */ id) {
+      if (!archive.workspaces.some((/** @type {any} */ w) => w.id === id))
+        throw new Error("Workspace not found");
+      epoch++;
+      archive.activeWorkspaceId = id;
+      checkpoint();
+      return current().state;
+    },
+    createWorkspace(/** @type {string} */ name) {
+      if (!name.trim()) throw new Error("Enter a workspace name");
+      const id = `ws-${crypto.randomUUID()}`;
+      archive.workspaces.push({
+        id,
+        name: name.trim().slice(0, 80),
+        state: emptyState(),
+        revision: 0,
+        pending: true,
+      });
+      return this.switchWorkspace(id);
+    },
+    rename(/** @type {string} */ name) {
+      if (!name.trim()) throw new Error("Enter a workspace name");
+      current().name = name.trim().slice(0, 80);
+      checkpoint();
+    },
+    export() {
+      return blocked
+        ? JSON.stringify(
+            {
+              recovery: true,
+              raw:
+                storage?.getItem(STORAGE_KEY) ||
+                storage?.getItem("taskflow-data-v1"),
+              warning,
+            },
+            null,
+            2,
+          )
+        : JSON.stringify(
+            { ...archive, exportedAt: new Date().toISOString() },
+            null,
+            2,
+          );
+    },
+    import(/** @type {any} */ value) {
+      if (blocked) throw new Error(warning);
+      const next = migrateArchive(value);
+      // A restorable pre-import snapshot is mandatory before replacing anything.
+      storage?.setItem(`${STORAGE_KEY}-before-import`, JSON.stringify(archive));
+      for (const workspace of next.workspaces) {
+        workspace.pending = true;
+        workspace.revision = 0;
+        delete workspace.base;
+        delete workspace.conflict;
+      }
+      archive = next;
+      epoch++;
+      checkpoint();
+      return current().state;
+    },
+    resolve(/** @type {'local'|'remote'} */ choice) {
+      const workspace = current();
+      if (!workspace.conflict) return;
+      storage?.setItem(
+        `${STORAGE_KEY}-before-conflict`,
+        JSON.stringify(workspace),
+      );
+      if (choice === "remote") workspace.state = workspace.conflict.remote;
+      delete workspace.conflict;
+      workspace.pending = true;
+      checkpoint();
+      return persist(workspace.state);
+    },
   };
 }

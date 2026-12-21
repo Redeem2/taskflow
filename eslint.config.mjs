@@ -13,7 +13,14 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["app.js", "domain.mjs", "storage.mjs", "motion.mjs", "sw.js"],
+    files: [
+      "app.js",
+      "domain.mjs",
+      "storage.mjs",
+      "motion.mjs",
+      "client/**/*.mjs",
+      "sw.js",
+    ],
     languageOptions: { globals: globals.browser },
   },
   {

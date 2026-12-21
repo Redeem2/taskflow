@@ -1,4 +1,4 @@
-const CACHE = "taskflow-crimson-v6-asset-paths";
+const CACHE = "taskflow-platform-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const SHELL = [
   "./domain.mjs",
   "./storage.mjs",
   "./motion.mjs",
+  "./client/platform.mjs",
+  "./client/platform-ui.mjs",
   "./manifest.json",
   "./public/favicon.svg",
   "./public/brand/tf-crimson.svg",

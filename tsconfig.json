@@ -11,5 +11,11 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["app.js", "domain.mjs", "storage.mjs", "motion.mjs"]
+  "include": [
+    "app.js",
+    "domain.mjs",
+    "storage.mjs",
+    "motion.mjs",
+    "client/**/*.mjs"
+  ]
 }

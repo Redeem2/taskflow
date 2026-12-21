@@ -1,7 +1,8 @@
-/** @typedef {{id:number,title:string,date:string,priority:string,done:boolean,reminder:string,repeat?:string}} Task */
-/** @typedef {{id:number,name:string,type:string,duration:number,date:string}} Workout */
-/** @typedef {{id:number,title:string,body:string,date:string}} Note */
-/** @typedef {{tasks:Task[],workouts:Workout[],notes:Note[],reminders:boolean}} State */
+/** @typedef {{name:string,sets:number,reps:number,weight:number,rpe:number}} Exercise */
+/** @typedef {{id:number,title:string,date:string,priority:string,done:boolean,reminder:string,repeat?:string,completedAt?:string}} Task */
+/** @typedef {{id:number,name:string,type:string,duration:number,date:string,exercises?:Exercise[]}} Workout */
+/** @typedef {{id:number,title:string,body:string,date:string,updatedAt?:string,calendarDate?:string,pinned?:boolean}} Note */
+/** @typedef {{tasks:Task[],workouts:Workout[],notes:Note[],reminders:boolean,preferences?:{timezone:string,freezes:number},intention?:string}} State */
 
 /** Calendar dates belong to the user's timezone, not UTC. @param {Date} date */
 export function localDate(date) {

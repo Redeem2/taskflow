@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["app.js", "domain.mjs", "storage.mjs"]
+  "include": ["app.js", "domain.mjs", "storage.mjs", "motion.mjs"]
 }

@@ -1,4 +1,4 @@
-const CACHE = "taskflow-crimson-v3";
+const CACHE = "taskflow-crimson-v4";
 const SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const SHELL = [
   "./app.js",
   "./domain.mjs",
   "./storage.mjs",
+  "./motion.mjs",
   "./manifest.json",
   "./icons/house.svg",
   "./icons/list-todo.svg",

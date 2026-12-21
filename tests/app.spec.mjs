@@ -514,3 +514,47 @@ test("rapid changes are serialized and goal completion stays capped", async ({
 });
 
 await mkdir("artifacts", { recursive: true });
+
+test("reading progress and pointer highlights follow the page and motion preference", async ({
+  page,
+}, testInfo) => {
+  await load(page);
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Number(
+          document.documentElement.style.getPropertyValue("--reading-progress"),
+        ),
+      ),
+    )
+    .toBeCloseTo(1, 2);
+  const nav = testInfo.project.name === "mobile" ? ".bottom-nav" : ".nav-list";
+  await page.locator(`${nav} a[href="#/tasks"]`).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Number(
+          document.documentElement.style.getPropertyValue("--reading-progress"),
+        ),
+      ),
+    )
+    .toBe(0);
+  const row = page.locator("#fullTaskList .task-row").first();
+  const box = await row.boundingBox();
+  await page.mouse.move(box.x + 12, box.y + 12);
+  if (testInfo.project.name === "desktop") {
+    await expect(row).toHaveAttribute("data-sheen-active", "");
+    expect(
+      await row.evaluate(
+        (element) => getComputedStyle(element, "::after").pointerEvents,
+      ),
+    ).toBe("none");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(row).not.toHaveAttribute("data-sheen-active");
+  } else {
+    await expect(row).not.toHaveAttribute("data-sheen-active");
+  }
+});

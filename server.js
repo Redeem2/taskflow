@@ -227,6 +227,7 @@ for (const asset of [
   "app.js",
   "domain.mjs",
   "storage.mjs",
+  "motion.mjs",
   "sw.js",
   "manifest.json",
 ]) {

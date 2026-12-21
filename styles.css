@@ -1886,3 +1886,55 @@ label {
   background-color: var(--accent-red);
   border-color: var(--accent-red);
 }
+
+/* Reading feedback and pointer highlights: transform/opacity, never geometry. */
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent-red);
+  transform: scaleX(var(--reading-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+  z-index: 60;
+}
+[data-sheen] {
+  position: relative;
+}
+[data-sheen]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    230px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(225, 29, 72, 0.065),
+    transparent 72%
+  );
+  transition: opacity var(--duration) ease;
+}
+[data-sheen-active]::after {
+  opacity: 1;
+}
+.card[data-sheen-active],
+.stat-card[data-sheen-active],
+.note-tile[data-sheen-active] {
+  border-color: rgba(225, 29, 72, 0.28);
+}
+.task-row[data-sheen-active],
+.workout-log[data-sheen-active] {
+  border-bottom-color: rgba(225, 29, 72, 0.24);
+}
+.card,
+.stat-card,
+.task-row,
+.workout-log {
+  transition: border-color var(--duration) ease;
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  [data-sheen]::after {
+    display: none;
+  }
+}

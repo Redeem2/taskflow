@@ -24,6 +24,7 @@ await Promise.all([
     "sw.js",
     "domain.mjs",
     "storage.mjs",
+    "motion.mjs",
     "icons",
   ].map((file) => cp(file, `dist/${file}`, { recursive: true })),
 ]);

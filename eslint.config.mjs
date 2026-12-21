@@ -13,7 +13,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["app.js", "domain.mjs", "storage.mjs", "sw.js"],
+    files: ["app.js", "domain.mjs", "storage.mjs", "motion.mjs", "sw.js"],
     languageOptions: { globals: globals.browser },
   },
   {
@@ -21,7 +21,10 @@ export default [
     languageOptions: { globals: globals.node },
   },
   { files: ["sw.js"], languageOptions: { globals: globals.serviceworker } },
-  { files: ["tests/**/*.spec.mjs"], languageOptions: { globals: globals.browser } },
+  {
+    files: ["tests/**/*.spec.mjs"],
+    languageOptions: { globals: globals.browser },
+  },
   { files: ["server.js"], languageOptions: { sourceType: "commonjs" } },
   {
     rules: {

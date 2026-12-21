@@ -1,3 +1,4 @@
+import { createMotion } from "./motion.mjs";
 import { createStore } from "./storage.mjs";
 import {
   dashboardMetrics,
@@ -71,6 +72,8 @@ const newId = () =>
       (item) => item.id + 1,
     ),
   );
+
+const motion = createMotion();
 
 function captureFocus() {
   const active = document.activeElement;
@@ -200,6 +203,7 @@ function render() {
   $("#reminderToggle").setAttribute("aria-checked", String(data.reminders));
   bindDynamic();
   refreshMetrics();
+  motion.refresh();
   restoreFocus();
 }
 
@@ -356,6 +360,7 @@ function showRoute(focus = true) {
   document.title = `${label} · Taskflow`;
   if (focus) $("#pageTitle").focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  motion.refresh();
 }
 window.addEventListener("hashchange", () => showRoute());
 $$("button[data-view]").forEach((button) => {

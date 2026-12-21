@@ -170,6 +170,46 @@ export function mountAutomation({ getState, getWorkspace }) {
     );
   }
   input("#exerciseSearch").oninput = searchExercises;
+  input("#exerciseSearch").onkeydown = (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      /** @type {HTMLElement|null} */ (
+        $("#exerciseMatches").querySelector("button")
+      )?.focus();
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      /** @type {HTMLElement|null} */ (
+        $("#exerciseMatches").querySelector("button")
+      )?.click();
+    }
+    if (event.key === "Escape" && input("#exerciseSearch").value) {
+      event.preventDefault();
+      event.stopPropagation();
+      input("#exerciseSearch").value = "";
+      searchExercises();
+    }
+  };
+  $("#exerciseMatches").onkeydown = (event) => {
+    if (
+      !["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)
+    )
+      return;
+    const matches = Array.from(
+      $("#exerciseMatches").querySelectorAll("button"),
+    );
+    const index = matches.indexOf(
+      /** @type {HTMLButtonElement} */ (document.activeElement),
+    );
+    if (index < 0) return;
+    event.preventDefault();
+    matches[
+      (index +
+        (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) +
+        matches.length) %
+        matches.length
+    ].focus();
+  };
   $("#suggestWorkout").onclick = async () => {
     workoutController.abort();
     workoutController = new AbortController();

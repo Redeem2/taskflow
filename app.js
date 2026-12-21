@@ -161,6 +161,8 @@ function render() {
   const open = data.tasks
     .filter((t) => !t.done)
     .sort((a, b) => a.date.localeCompare(b.date));
+  $("#openTaskSummary").textContent =
+    `${open.length} open ${open.length === 1 ? "task" : "tasks"}`;
   $("#taskBadge").textContent = String(open.length);
   $("#taskBadge").hidden = open.length === 0;
   const dateLabel = $("#dateLabel");
@@ -175,6 +177,8 @@ function render() {
   const todaysTasks = data.tasks
     .filter((t) => t.date === iso(today))
     .sort((a, b) => Number(a.done) - Number(b.done));
+  $("#timelineSummary").textContent =
+    `${todaysTasks.filter((task) => !task.done).length} open · ${prettyDate(iso(today))}`;
   $("#timelineList").innerHTML =
     todaysTasks
       .slice(0, 4)
@@ -560,6 +564,10 @@ function emptyState(title, detail, action = "", kind = "") {
 function refreshMetrics() {
   const streak = workspaceStreak(data);
   $("#headerStreak").classList.toggle("lit", streak.lit);
+  $("#streakState").classList.toggle("lit", streak.lit);
+  $("#streakStateText").textContent = streak.lit
+    ? "Logged today"
+    : "Not logged today";
   $("#headerStreak").setAttribute(
     "aria-label",
     `${streak.current} day streak. ${streak.lit ? "Activity logged today" : "No activity logged today"}.`,

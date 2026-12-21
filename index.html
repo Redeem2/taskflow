@@ -224,23 +224,6 @@
               <span class="icon icon-plus" aria-hidden="true"></span>Add task
             </button>
           </div>
-          <article class="card streak-card" aria-labelledby="streakTitle">
-            <div>
-              <p class="muted">THE DAILY PRACTICE</p>
-              <h3 id="streakTitle">Start with one thing.</h3>
-              <p class="muted" id="streakDetail">
-                Complete a task, log a session, or save a note.
-              </p>
-            </div>
-            <div class="streak-numbers">
-              <div>
-                <strong id="currentStreak">0</strong><small>Current days</small>
-              </div>
-              <div>
-                <strong id="longestStreak">0</strong><small>Longest days</small>
-              </div>
-            </div>
-          </article>
           <div class="home-grid">
             <div class="stats-grid" aria-label="This week at a glance">
               <article class="stat-card">
@@ -277,6 +260,31 @@
                 ><small>Weekly training goal</small>
               </article>
             </div>
+            <article class="card streak-card" aria-labelledby="streakTitle">
+              <div class="card-head">
+                <div>
+                  <p class="muted">DAILY ACTIVITY</p>
+                  <h3 id="streakTitle">Start with one thing.</h3>
+                </div>
+                <span class="streak-state" id="streakState"
+                  ><span class="icon icon-flame" aria-hidden="true"></span
+                  ><span id="streakStateText">Not logged today</span></span
+                >
+              </div>
+              <div class="streak-numbers">
+                <div>
+                  <strong id="currentStreak">0</strong
+                  ><small>Current days</small>
+                </div>
+                <div>
+                  <strong id="longestStreak">0</strong
+                  ><small>Longest days</small>
+                </div>
+              </div>
+              <p class="card-foot muted" id="streakDetail">
+                Complete a task, log a session, or save a note.
+              </p>
+            </article>
             <article class="card progress-card">
               <div class="card-head">
                 <div>
@@ -304,7 +312,7 @@
                 id="chartLabels"
                 aria-hidden="true"
               ></div>
-              <p class="chart-foot muted" id="chartFoot">
+              <p class="chart-foot card-foot muted" id="chartFoot">
                 Add tasks to start your record.
               </p>
             </article>
@@ -314,14 +322,18 @@
                   <p class="muted">ON THE AGENDA</p>
                   <h3>Today’s timeline</h3>
                 </div>
-                <a class="text-btn" href="#/tasks"
+              </div>
+              <div class="timeline" id="timelineList"></div>
+              <div class="card-foot">
+                <span class="muted" id="timelineSummary"
+                  >No tasks due today</span
+                ><a class="text-btn" href="#/tasks"
                   >View tasks<span
                     class="icon icon-arrow"
                     aria-hidden="true"
                   ></span
                 ></a>
               </div>
-              <div class="timeline" id="timelineList"></div>
             </article>
             <article class="card task-card">
               <div class="card-head">
@@ -329,11 +341,14 @@
                   <p class="muted">YOUR NEXT STEPS</p>
                   <h3>Keep moving</h3>
                 </div>
-                <a class="text-btn" href="#/tasks"
+              </div>
+              <div id="overviewTasks"></div>
+              <div class="card-foot">
+                <span class="muted" id="openTaskSummary">No open tasks</span
+                ><a class="text-btn" href="#/tasks"
                   >Manage<span class="icon icon-arrow" aria-hidden="true"></span
                 ></a>
               </div>
-              <div id="overviewTasks"></div>
             </article>
             <article class="card workout-card">
               <div class="card-head">
@@ -369,7 +384,7 @@
                   aria-hidden="true"
                 ></span>
               </div>
-              <div class="training-foot">
+              <div class="training-foot card-foot">
                 <span class="muted" id="weekLabel">THIS WEEK</span
                 ><button class="text-btn" id="homeLogWorkout">
                   Log a session<span
@@ -415,7 +430,7 @@
             >
           </div>
           <div class="task-layout">
-            <article class="card">
+            <article class="card task-list-card">
               <div class="card-head list-heading">
                 <h3 id="taskListCaption">Due today</h3>
                 <span class="pill" id="taskCount" role="status">0 tasks</span>
@@ -476,7 +491,7 @@
               </p>
               <div class="workout-types" id="workoutTypes"></div>
             </article>
-            <article class="card">
+            <article class="card training-log-card">
               <div class="card-head list-heading">
                 <div>
                   <p class="muted">ALL SESSIONS</p>
@@ -521,7 +536,7 @@
                 maxlength="500000"
                 placeholder="A thought, a plan, or a few lines about today…"
               ></textarea>
-              <div class="editor-foot">
+              <div class="editor-foot card-foot">
                 <span class="muted" id="noteStatus" role="status"
                   >Changes save automatically.</span
                 ><button class="primary-btn" id="saveNoteBtn">Save note</button>

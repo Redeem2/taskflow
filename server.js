@@ -111,7 +111,12 @@ app.use("/api", async (req, res, next) => {
       return res.status(403).json({ error: "Cross-origin access denied" });
     if (sessionProvider) {
       req.session = await sessionProvider.resolveSession(req);
-      if (!req.session?.authenticated || !req.session.accountId)
+      if (
+        !req.session?.authenticated ||
+        typeof req.session.accountId !== "string" ||
+        req.session.accountId === "local" ||
+        req.session.accountId.length > 200
+      )
         return res.status(401).json({ error: "Sign in required" });
     } else {
       const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
@@ -302,7 +307,7 @@ app.use(
     "/api/workouts",
   ],
   (req, res, next) => {
-    if (req.session.accountId !== "local")
+    if (req.session.authenticated || req.session.accountId !== "local")
       return res.status(403).json({ error: "Use workspace-scoped endpoints" });
     next();
   },

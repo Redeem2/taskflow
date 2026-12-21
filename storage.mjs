@@ -8,11 +8,12 @@ import {
 } from "./client/platform.mjs";
 /** @typedef {import('./domain.mjs').State} State */
 /** Local writes are optimistic. Remote adapters implement read/write with revision CAS. */
-export function httpAdapter(base = "/api/workspaces") {
+export function httpAdapter(base = "/api/workspaces", accountId = "local") {
   return {
     async read(/** @type {string} */ id) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
         cache: "no-store",
+        headers: { "X-Taskflow-Account": accountId },
       });
       if (!response.ok) throw new Error("Workspace unavailable");
       return response.json();
@@ -24,7 +25,10 @@ export function httpAdapter(base = "/api/workspaces") {
     ) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Taskflow-Account": accountId,
+        },
         body: JSON.stringify({
           schemaVersion: SCHEMA_VERSION,
           state,
@@ -32,22 +36,33 @@ export function httpAdapter(base = "/api/workspaces") {
         }),
       });
       const result = await response.json();
-      if (response.status === 409) return { conflict: result };
+      if (
+        response.status === 409 &&
+        result.state &&
+        Number.isSafeInteger(result.revision)
+      )
+        return { conflict: result };
       if (!response.ok) throw new Error(result.error || "Sync failed");
       return result;
     },
   };
 }
-/** @param {(message:string)=>void} notify @param {{storage?:Storage,adapter?:ReturnType<typeof httpAdapter>|null}} [options] */
+/** @param {(message:string)=>void} notify @param {{storage?:Storage,adapter?:ReturnType<typeof httpAdapter>|null,accountId?:string}} [options] */
 export function createStore(notify, options = {}) {
+  const accountId = options.accountId || "local";
+  const storageKey =
+    accountId === "local"
+      ? STORAGE_KEY
+      : `${STORAGE_KEY}-${encodeURIComponent(accountId)}`;
   /** @type {Storage|undefined} */ let storage;
   let blocked = false;
   /** @type {any} */ let archive = migrateArchive(emptyState());
   let warning = "";
   try {
     storage = options.storage || localStorage;
-    const current = storage.getItem(STORAGE_KEY);
-    const legacy = storage.getItem("taskflow-data-v1");
+    const current = storage.getItem(storageKey);
+    const legacy =
+      accountId === "local" ? storage.getItem("taskflow-data-v1") : null;
     if (current || legacy) {
       archive = migrateArchive(JSON.parse(current || legacy || "null"));
       if (!current && legacy) {
@@ -60,7 +75,10 @@ export function createStore(notify, options = {}) {
     blocked = true;
     warning = `Storage recovery needed: ${error instanceof Error ? error.message : "unreadable backup"}. Export before resetting.`;
   }
-  let adapter = options.adapter === undefined ? httpAdapter() : options.adapter;
+  let adapter =
+    options.adapter === undefined
+      ? httpAdapter("/api/workspaces", accountId)
+      : options.adapter;
   let queue = Promise.resolve(false);
   let epoch = 0;
   const current = () =>
@@ -73,7 +91,7 @@ export function createStore(notify, options = {}) {
       return false;
     }
     try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify(archive));
+      storage?.setItem(storageKey, JSON.stringify(archive));
       return true;
     } catch {
       notify("Storage full or unavailable · export a backup before closing");
@@ -234,7 +252,7 @@ export function createStore(notify, options = {}) {
             {
               recovery: true,
               raw:
-                storage?.getItem(STORAGE_KEY) ||
+                storage?.getItem(storageKey) ||
                 storage?.getItem("taskflow-data-v1"),
               warning,
             },
@@ -251,7 +269,7 @@ export function createStore(notify, options = {}) {
       if (blocked) throw new Error(warning);
       const next = migrateArchive(value);
       // A restorable pre-import snapshot is mandatory before replacing anything.
-      storage?.setItem(`${STORAGE_KEY}-before-import`, JSON.stringify(archive));
+      storage?.setItem(`${storageKey}-before-import`, JSON.stringify(archive));
       for (const workspace of next.workspaces) {
         workspace.pending = true;
         workspace.revision = 0;
@@ -267,7 +285,7 @@ export function createStore(notify, options = {}) {
       const workspace = current();
       if (!workspace.conflict) return;
       storage?.setItem(
-        `${STORAGE_KEY}-before-conflict`,
+        `${storageKey}-before-conflict`,
         JSON.stringify(workspace),
       );
       if (choice === "remote") workspace.state = workspace.conflict.remote;

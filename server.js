@@ -119,12 +119,10 @@ app.use("/api", async (req, res, next) => {
       );
       const host = (req.headers.host || "").split(":")[0];
       if (!local || !["localhost", "127.0.0.1", "["].includes(host))
-        return res
-          .status(403)
-          .json({
-            error:
-              "Local mode accepts loopback requests only. Configure a verified session adapter for hosting.",
-          });
+        return res.status(403).json({
+          error:
+            "Local mode accepts loopback requests only. Configure a verified session adapter for hosting.",
+        });
       req.session = {
         accountId: "local",
         authenticated: false,
@@ -139,6 +137,10 @@ app.use("/api", async (req, res, next) => {
 });
 function workspaceAccess(req, res, next) {
   const id = req.params.workspaceId || "local";
+  if (req.headers["x-taskflow-account"] !== req.session.accountId)
+    return res
+      .status(409)
+      .json({ error: "Account changed. Reconnect before syncing." });
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id))
     return res.status(400).json({ error: "Invalid workspace id" });
   if (req.session.authenticated) {

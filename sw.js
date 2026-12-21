@@ -1,3 +1,86 @@
-const CACHE='taskflow-v2';
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./styles.css','./app.js','./manifest.json']))));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+const CACHE = "taskflow-crimson-v3";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./domain.mjs",
+  "./storage.mjs",
+  "./manifest.json",
+  "./icons/house.svg",
+  "./icons/list-todo.svg",
+  "./icons/dumbbell.svg",
+  "./icons/notebook-pen.svg",
+  "./icons/panel-left-close.svg",
+  "./icons/panel-left-open.svg",
+  "./icons/settings.svg",
+  "./icons/bell.svg",
+  "./icons/plus.svg",
+  "./icons/arrow-right.svg",
+  "./icons/check.svg",
+  "./icons/circle-check.svg",
+  "./icons/timer.svg",
+  "./icons/calendar-days.svg",
+  "./icons/activity.svg",
+  "./icons/app.svg",
+];
+const shellPaths = new Set(
+  SHELL.map((asset) => new URL(asset, self.location.href).pathname),
+);
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting()),
+  );
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith("taskflow-") && key !== CACHE)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/")
+  )
+    return;
+  if (request.mode !== "navigate" && !shellPaths.has(url.pathname)) return;
+  event.respondWith(
+    (async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok)
+          event.waitUntil(
+            caches
+              .open(CACHE)
+              .then((cache) => cache.put(request, response.clone()))
+              .catch(() => {}),
+          );
+        return response;
+      } catch {
+        const cached = await caches.match(request);
+        return (
+          cached ||
+          (request.mode === "navigate"
+            ? await caches.match("./index.html")
+            : null) ||
+          Response.error()
+        );
+      }
+    })(),
+  );
+});

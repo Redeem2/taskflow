@@ -105,6 +105,120 @@ export function createMotion() {
     fills.set(element, { value, from, animation });
   }
 
+  /** @type {WeakMap<HTMLElement, Animation>} */
+  const reveals = new WeakMap();
+  /** @param {HTMLElement} element */
+  function reveal(element) {
+    reveals.get(element)?.cancel();
+    const animation = animate(
+      element,
+      [
+        { opacity: 0.65, transform: "translateY(3px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      160,
+    );
+    if (animation) reveals.set(element, animation);
+  }
+
+  /** @typedef {{opener:HTMLElement|null, animation:Animation|null, closing:boolean, closed?:Promise<void>, resolve?:()=>void}} DialogState */
+  /** @type {WeakMap<HTMLDialogElement, DialogState>} */
+  const dialogStates = new WeakMap();
+  /** @param {HTMLElement|null} opener */
+  function restoreOpener(opener) {
+    const sourceView = opener?.closest(".view");
+    const visible = !sourceView || sourceView.classList.contains("active");
+    const key =
+      opener &&
+      Array.from(opener.attributes).find((attribute) =>
+        ["data-edit-task", "data-edit-workout"].includes(attribute.name),
+      );
+    const replacement =
+      key &&
+      document.querySelector(
+        `.view.active [${key.name}="${CSS.escape(key.value)}"]`,
+      );
+    const target =
+      opener?.isConnected && visible
+        ? opener
+        : replacement || document.getElementById("pageTitle");
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+  }
+  /** @param {HTMLDialogElement} element */
+  function openDialog(element) {
+    const previous = dialogStates.get(element);
+    const opener = element.open
+      ? (previous?.opener ?? null)
+      : document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    previous?.animation?.cancel();
+    previous?.resolve?.();
+    element.inert = false;
+    if (!element.open) element.showModal();
+    element.dataset.dialogPhase = "opening";
+    const animation = animate(element, [
+      { opacity: 0, transform: "translateY(8px)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ]);
+    const state = { opener, animation, closing: false };
+    dialogStates.set(element, state);
+    const finish = () => {
+      if (dialogStates.get(element) !== state) return;
+      delete element.dataset.dialogPhase;
+      state.animation = null;
+    };
+    if (animation) animation.finished.then(finish, () => {});
+    else finish();
+  }
+  /** @param {HTMLDialogElement} element @returns {Promise<void>} */
+  function closeDialog(element) {
+    if (!element.open) return Promise.resolve();
+    const previous = dialogStates.get(element);
+    if (previous?.closing && previous.closed) return previous.closed;
+    const progress =
+      previous?.animation?.effect?.getComputedTiming().progress ?? 1;
+    previous?.animation?.cancel();
+    element.inert = true;
+    element.dataset.dialogPhase = "closing";
+    const animation = animate(
+      element,
+      [
+        { opacity: progress, transform: `translateY(${(1 - progress) * 8}px)` },
+        { opacity: 0, transform: "translateY(8px)" },
+      ],
+      150,
+    );
+    /** @type {DialogState} */
+    const state = {
+      opener: previous?.opener ?? null,
+      animation,
+      closing: true,
+    };
+    state.closed = new Promise((resolve) => {
+      state.resolve = resolve;
+    });
+    dialogStates.set(element, state);
+    const finish = () => {
+      if (dialogStates.get(element) !== state) return;
+      dialogStates.delete(element);
+      element.close();
+      element.inert = false;
+      delete element.dataset.dialogPhase;
+      restoreOpener(state.opener);
+      state.resolve?.();
+    };
+    if (animation) animation.finished.then(finish, finish);
+    else finish();
+    return state.closed;
+  }
+  document.querySelectorAll("dialog").forEach((element) => {
+    element.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDialog(element);
+    });
+  });
+
   const observedRules = new WeakSet();
   const rules =
     typeof IntersectionObserver === "function"
@@ -256,5 +370,5 @@ export function createMotion() {
   }
   updatePreference();
   refresh();
-  return { refresh, counter, fill, animate };
+  return { refresh, counter, fill, reveal, openDialog, closeDialog };
 }

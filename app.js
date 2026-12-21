@@ -61,8 +61,6 @@ const field = (selector) =>
     $(selector)
   );
 /** @param {string} selector */
-const form = (selector) => /** @type {HTMLFormElement} */ ($(selector));
-/** @param {string} selector */
 const dialog = (selector) => /** @type {HTMLDialogElement} */ ($(selector));
 /** @returns {number} */
 const newId = () =>
@@ -319,10 +317,12 @@ function bindDynamic() {
 }
 /** @param {string} id */
 function openDialog(id) {
-  dialog(id).showModal();
+  motion.openDialog(dialog(id));
 }
 function closeDialogs() {
-  $$("dialog").forEach((element) => dialog(`#${element.id}`).close());
+  $$("dialog").forEach((element) =>
+    motion.closeDialog(dialog(`#${element.id}`)),
+  );
 }
 /** @type {Record<string,string>} */
 const routes = {
@@ -361,6 +361,7 @@ function showRoute(focus = true) {
   if (focus) $("#pageTitle").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   motion.refresh();
+  if (focus) motion.reveal($(`#${view}View`));
 }
 window.addEventListener("hashchange", () => showRoute());
 $$("button[data-view]").forEach((button) => {
@@ -438,6 +439,7 @@ $("#addWorkoutBtn").onclick = () => openWorkoutModal();
 $$("[data-close]").forEach((b) => (b.onclick = closeDialogs));
 $("#taskForm").onsubmit = (e) => {
   e.preventDefault();
+  if (dialog("#taskModal").dataset.dialogPhase === "closing") return;
   const task = {
     id: editingTaskId || newId(),
     title: field("#taskName").value.trim(),
@@ -452,12 +454,12 @@ $("#taskForm").onsubmit = (e) => {
     if (existing) Object.assign(existing, task, { done: existing.done });
   } else data.tasks.push(task);
   editingTaskId = null;
-  form("#taskForm").reset();
   closeDialogs();
   persistAndRender();
 };
 $("#workoutForm").onsubmit = (event) => {
   event.preventDefault();
+  if (dialog("#workoutModal").dataset.dialogPhase === "closing") return;
   const workout = {
     id: editingWorkoutId || newId(),
     name: field("#workoutName").value.trim(),
@@ -469,7 +471,6 @@ $("#workoutForm").onsubmit = (event) => {
   if (existing) Object.assign(existing, workout);
   else data.workouts.unshift(workout);
   editingWorkoutId = null;
-  form("#workoutForm").reset();
   closeDialogs();
   persistAndRender();
 };
@@ -613,6 +614,7 @@ async function saveMotivation() {
   }
 }
 function loadNote() {
+  motion.reveal($(".note-editor"));
   const note = data.notes.find((item) => item.id === selectedNoteId);
   const draft = noteDrafts.get(selectedNoteId);
   field("#noteTitle").value = draft?.title ?? note?.title ?? "";

@@ -2106,3 +2106,33 @@ html[data-motion="full"] [data-rule][data-revealed]::after {
     scroll-margin-block-end: calc(var(--dock-height) + 16px);
   }
 }
+
+/* Native dialog retains its modal/focus behavior through the exit frame. */
+dialog[data-dialog-phase="opening"]::backdrop {
+  animation: backdrop-enter 180ms ease-out both;
+}
+dialog[data-dialog-phase="closing"]::backdrop {
+  animation: backdrop-exit 150ms ease-in both;
+}
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes backdrop-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

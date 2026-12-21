@@ -741,3 +741,78 @@ test("mobile dock stays above embedded badges and clears the notes editor", asyn
   await expect(page.locator(".bottom-nav")).toBeVisible();
   await assertNoOverflow(page);
 });
+
+test("modal exits preserve fields, prevent duplicate submits and restore keyboard focus", async ({
+  page,
+  request,
+}) => {
+  await load(page, "tasks");
+  await page.getByRole("button", { name: "New task", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Task name" })
+    .fill("One animated submission");
+  const exit = await page.locator("#taskForm").evaluate((form) => {
+    form.requestSubmit();
+    form.requestSubmit();
+    const dialog = form.closest("dialog");
+    return {
+      open: dialog.open,
+      phase: dialog.dataset.dialogPhase,
+      inert: dialog.inert,
+      name: form.querySelector("#taskName").value,
+    };
+  });
+  expect(exit).toEqual({
+    open: true,
+    phase: "closing",
+    inert: true,
+    name: "One animated submission",
+  });
+  await expect(page.locator("#taskModal")).not.toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "New task", exact: true }),
+  ).toBeFocused();
+  await expect
+    .poll(
+      async () =>
+        (await (await request.get("/api/state")).json()).tasks.filter(
+          (task) => task.title === "One animated submission",
+        ).length,
+    )
+    .toBe(1);
+  await page
+    .getByRole("button", { name: "Edit One animated submission", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Task name" })
+    .fill("Edited through a transition");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page.locator("#taskModal")).not.toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Edit Edited through a transition",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await page.evaluate(() => {
+    document.querySelector("#addTaskBtn").click();
+    document.querySelector("#taskModal [data-close]").click();
+    document.querySelector("#addTaskBtn").click();
+  });
+  await page.waitForFunction(() => {
+    const dialog = document.querySelector("#taskModal");
+    return dialog.open && !dialog.dataset.dialogPhase;
+  });
+  await expect(page.locator("#taskModal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#taskModal")).not.toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await page.evaluate(() => {
+    document.querySelector("#addTaskBtn").click();
+    const dialog = document.querySelector("#taskModal");
+    const animations = dialog.getAnimations().length;
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    return { open: dialog.open, inert: dialog.inert, animations };
+  });
+  expect(reduced).toEqual({ open: false, inert: false, animations: 0 });
+});

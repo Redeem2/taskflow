@@ -2799,3 +2799,11 @@ input[type="checkbox"] {
   border-color: var(--accent-red);
   background: var(--bg-raised);
 }
+
+.stepper:focus-within {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 3px;
+}
+.stepper button:focus-visible {
+  background: var(--accent-soft);
+}

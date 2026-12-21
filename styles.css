@@ -5,6 +5,7 @@
   --bg-raised: #1c191c;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.18);
+  --border-control: #6f6469;
   --text-primary: #f4f1f1;
   --text-muted: #9a9294;
   --accent-red: #e11d48;
@@ -113,7 +114,7 @@ strong {
 .section-head > div > .muted,
 .hero-row > div > .muted,
 .workout-hero > .muted:first-child,
-.agenda-card > .muted,
+.agenda-card > .muted:first-child,
 .modal-head .muted {
   font-size: 10px;
   font-weight: 600;
@@ -698,7 +699,7 @@ input,
 textarea {
   min-width: 0;
   background: var(--bg-canvas);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   color: var(--text-primary);
   border-radius: 7px;
   padding: 10px 12px;
@@ -1243,9 +1244,6 @@ label {
   }
   .topbar h1 {
     font-size: 23px;
-  }
-  .top-actions .avatar {
-    display: none;
   }
   .hero-row h2 {
     max-width: 19ch;
@@ -1799,15 +1797,30 @@ label {
   .filter-label {
     margin-left: auto;
   }
-  .task-actions {
-    flex-basis: auto;
-    padding: 0;
-  }
   .full-task-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
     column-gap: 8px;
   }
+  .full-task-row .check {
+    grid-column: 1;
+    grid-row: 1;
+  }
   .full-task-row .task-copy {
-    min-width: 130px;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .full-task-row .priority {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .full-task-row .task-actions {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: end;
+    padding: 0;
   }
   .task-row .task-actions .text-btn {
     min-height: 40px;
@@ -1846,10 +1859,6 @@ label {
   }
 }
 @media (max-width: 380px) {
-  .task-actions {
-    flex-basis: 100%;
-    padding-left: 38px;
-  }
   .section-head .primary-btn {
     font-size: 11px;
     gap: 5px;
@@ -1861,4 +1870,19 @@ label {
 
 .overdue {
   color: var(--text-accent);
+}
+
+.topbar h1:focus {
+  outline: none;
+}
+.note-tile:focus-visible {
+  outline-offset: -5px;
+}
+.bar {
+  background-color: #6f6469;
+  border-color: transparent;
+}
+.bar.current {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
 }

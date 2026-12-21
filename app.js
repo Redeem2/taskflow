@@ -159,6 +159,7 @@ function render() {
     );
   $("#taskCount").textContent =
     `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
+  /** @type {Record<string,string>} */
   const captions = {
     today: "Due today",
     week: "Due this week",
@@ -174,7 +175,7 @@ function render() {
         (task) => !task.done && task.date === key,
       ).length;
       const name = date.toLocaleDateString("en-US", { weekday: "long" });
-      return `<div class="day-col ${key === iso(today) ? "today" : ""}" aria-label="${name}, ${prettyDate(key)}: ${count} open tasks"><small aria-hidden="true">${name.slice(0, 1)}</small><i aria-hidden="true">${count}</i></div>`;
+      return `<div class="day-col ${key === iso(today) ? "today" : ""}" role="img" aria-label="${name}, ${prettyDate(key)}: ${count} open tasks"><small aria-hidden="true">${name.slice(0, 1)}</small><i aria-hidden="true">${count}</i></div>`;
     })
     .join("");
   $("#workoutList").innerHTML =
@@ -367,6 +368,9 @@ const sidebarToggle = $("#sidebarToggle");
 /** @param {boolean} collapsed */
 function setSidebar(collapsed) {
   shell.classList.toggle("rail", collapsed);
+  const tasksLink = $('.nav-item[data-view="tasks"]');
+  if (collapsed) tasksLink.setAttribute("aria-label", "Tasks");
+  else tasksLink.removeAttribute("aria-label");
   sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
   sidebarToggle.setAttribute(
     "aria-label",

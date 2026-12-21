@@ -107,7 +107,7 @@
             >
             <div class="offline-note">
               <span class="status-dot" aria-hidden="true"></span
-              ><span id="storageStatus" role="status">Ready when you are</span>
+              ><span id="storageStatus">Ready when you are</span>
             </div>
             <div class="profile-card">
               <div class="avatar" aria-hidden="true">RR</div>
@@ -293,53 +293,70 @@
           </div>
         </section>
 
-        <section class="view" id="tasksView">
+        <section class="view" id="tasksView" aria-label="Task workspace">
           <div class="section-head">
             <div>
-              <p class="muted">YOUR WORKSPACE</p>
-              <h2>Tasks</h2>
+              <p class="muted">PLAN / PRIORITIZE / FINISH</p>
+              <h2>The work ahead.</h2>
             </div>
-            <button class="primary-btn" id="addTaskBtn">＋ New task</button>
+            <button class="primary-btn" id="addTaskBtn">
+              <span class="icon icon-plus" aria-hidden="true"></span>New task
+            </button>
           </div>
           <div class="view-toolbar">
-            <div class="segmented">
-              <button class="selected" data-range="today">Today</button
-              ><button data-range="week">Week</button
-              ><button data-range="month">Month</button
-              ><button data-range="year">Year</button>
+            <div class="segmented" role="group" aria-label="Task date range">
+              <button class="selected" data-range="today" aria-pressed="true">
+                Today</button
+              ><button data-range="week" aria-pressed="false">Week</button
+              ><button data-range="month" aria-pressed="false">Month</button
+              ><button data-range="year" aria-pressed="false">Year</button
+              ><button data-range="all" aria-pressed="false">All</button>
             </div>
-            <select id="taskFilter">
-              <option value="all">All priorities</option>
-              <option value="high">High priority</option>
-              <option value="medium">Medium priority</option>
-              <option value="low">Low priority</option>
-            </select>
+            <label class="filter-label"
+              ><span class="sr-only">Filter tasks by priority</span
+              ><select id="taskFilter">
+                <option value="all">All priorities</option>
+                <option value="high">High priority</option>
+                <option value="medium">Medium priority</option>
+                <option value="low">Low priority</option>
+              </select></label
+            >
           </div>
           <div class="task-layout">
-            <div class="card">
+            <article class="card">
+              <div class="card-head list-heading">
+                <h3 id="taskListCaption">Due today</h3>
+                <span class="pill" id="taskCount" role="status">0 tasks</span>
+              </div>
               <div class="task-list" id="fullTaskList"></div>
-            </div>
-            <div class="card agenda-card">
+            </article>
+            <article class="card agenda-card">
               <p class="muted">DEADLINE MAP</p>
               <h3>This week</h3>
-              <div class="week-map" id="weekMap"></div>
-            </div>
+              <div
+                class="week-map"
+                id="weekMap"
+                aria-label="Open tasks due this week"
+              ></div>
+              <p class="muted agenda-foot">Open tasks, grouped by due date.</p>
+            </article>
           </div>
         </section>
 
-        <section class="view" id="workoutsView">
+        <section class="view" id="workoutsView" aria-label="Training workspace">
           <div class="section-head">
             <div>
-              <p class="muted">BUILD YOUR BASE</p>
-              <h2>Workouts</h2>
+              <p class="muted">TRAIN / RECOVER / REPEAT</p>
+              <h2>Your training, recorded.</h2>
             </div>
             <button class="primary-btn" id="addWorkoutBtn">
-              ＋ Log workout
+              <span class="icon icon-plus" aria-hidden="true"></span>Log workout
             </button>
           </div>
           <div class="workout-grid">
             <article class="card workout-hero">
-              <p class="muted">WEEKLY GOAL</p>
+              <p class="muted">THIS WEEK / MON–SUN</p>
+              <h3>Aim for consistency.</h3>
               <div class="big-number">
                 <strong id="workoutBig">0</strong><span>/ 4 sessions</span>
               </div>
@@ -358,34 +375,49 @@
               <div class="workout-types" id="workoutTypes"></div>
             </article>
             <article class="card">
-              <div class="card-head">
+              <div class="card-head list-heading">
                 <div>
-                  <p class="muted">RECENT SESSIONS</p>
+                  <p class="muted">ALL SESSIONS</p>
                   <h3>Training log</h3>
                 </div>
+                <span class="pill" id="sessionCount">0 sessions</span>
               </div>
               <div id="workoutList"></div>
             </article>
           </div>
         </section>
 
-        <section class="view" id="notesView">
+        <section class="view" id="notesView" aria-label="Notes workspace">
           <div class="section-head">
             <div>
-              <p class="muted">THINK IN WRITING</p>
-              <h2>Notes & logs</h2>
+              <p class="muted">CAPTURE / CONSIDER / RETURN</p>
+              <h2>Space to think.</h2>
             </div>
-            <button class="primary-btn" id="addNoteBtn">＋ New note</button>
+            <button class="primary-btn" id="addNoteBtn">
+              <span class="icon icon-plus" aria-hidden="true"></span>New note
+            </button>
           </div>
           <div class="notes-layout">
-            <div class="notes-list" id="notesList"></div>
-            <article class="card note-editor">
-              <input id="noteTitle" placeholder="Note title" /><textarea
+            <div
+              class="notes-list"
+              id="notesList"
+              role="group"
+              aria-label="Saved notes"
+            ></div>
+            <article class="card note-editor" aria-label="Note editor">
+              <label class="sr-only" for="noteTitle">Note title</label
+              ><input
+                id="noteTitle"
+                placeholder="Untitled note"
+                maxlength="200"
+              /><label class="sr-only" for="noteBody">Note content</label
+              ><textarea
                 id="noteBody"
-                placeholder="Start writing your thoughts, checklists, or progress log..."
+                placeholder="A thought, a plan, or a few lines about today…"
               ></textarea>
               <div class="editor-foot">
-                <span class="muted">Auto-saved locally</span
+                <span class="muted" id="noteStatus" role="status"
+                  >Write a note, then save.</span
                 ><button class="primary-btn" id="saveNoteBtn">Save note</button>
               </div>
             </article>
@@ -403,15 +435,24 @@
             <div class="setting-row">
               <div>
                 <strong>Browser reminders</strong>
-                <p class="muted">Get a nudge for tasks with a reminder set.</p>
+                <p class="muted">Allow this browser to show notifications.</p>
               </div>
-              <button class="toggle" id="reminderToggle"><i></i></button>
+              <button
+                class="toggle"
+                id="reminderToggle"
+                role="switch"
+                aria-checked="false"
+                aria-label="Browser reminders"
+              >
+                <i aria-hidden="true"></i>
+              </button>
             </div>
             <div class="setting-row">
               <div>
                 <strong>Local-first storage</strong>
                 <p class="muted">
-                  Everything stays on this device in your browser.
+                  Saved to your workspace database, with a copy in this browser
+                  for offline use.
                 </p>
               </div>
               <span class="pill success">Active</span>
@@ -430,7 +471,7 @@
         <footer class="shell-foot">
           <span
             >Taskflow <span aria-hidden="true">/</span> Personal workspace</span
-          ><span>Work. Train. Reflect.</span>
+          ><span id="appStatus" role="status">Loading workspace…</span>
         </footer>
       </main>
       <nav class="bottom-nav" aria-label="Mobile navigation">
@@ -455,18 +496,26 @@
       </nav>
     </div>
 
-    <dialog id="taskModal">
+    <dialog id="taskModal" aria-labelledby="taskModalTitle">
       <form method="dialog" id="taskForm" class="modal-form">
         <div class="modal-head">
           <div>
             <p class="muted">NEW ENTRY</p>
-            <h3>Add a task</h3>
+            <h3 id="taskModalTitle">Add a task</h3>
           </div>
-          <button type="button" class="close-btn" data-close>×</button>
+          <button
+            type="button"
+            class="close-btn"
+            data-close
+            aria-label="Close dialog"
+          >
+            ×
+          </button>
         </div>
         <label
           >Task name<input
             id="taskName"
+            maxlength="200"
             required
             placeholder="e.g. Review project brief"
         /></label>
@@ -486,21 +535,36 @@
             <option value="morning">Morning of due date</option>
             <option value="hour">1 hour before</option>
           </select></label
+        ><label
+          >Repeat<select id="taskRepeat">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select></label
         ><button class="primary-btn full" type="submit">Create task</button>
       </form>
     </dialog>
-    <dialog id="workoutModal">
+    <dialog id="workoutModal" aria-labelledby="workoutModalTitle">
       <form method="dialog" id="workoutForm" class="modal-form">
         <div class="modal-head">
           <div>
             <p class="muted">TRAINING LOG</p>
-            <h3>Log a workout</h3>
+            <h3 id="workoutModalTitle">Log a workout</h3>
           </div>
-          <button type="button" class="close-btn" data-close>×</button>
+          <button
+            type="button"
+            class="close-btn"
+            data-close
+            aria-label="Close dialog"
+          >
+            ×
+          </button>
         </div>
         <label
           >Workout name<input
             id="workoutName"
+            maxlength="200"
             required
             placeholder="e.g. Upper body strength"
         /></label>
@@ -518,6 +582,9 @@
         <label
           >Duration (minutes)<input
             id="workoutDuration"
+            required
+            max="1440"
+            step="1"
             type="number"
             min="1"
             value="45" /></label

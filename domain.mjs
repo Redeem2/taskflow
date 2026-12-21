@@ -89,3 +89,24 @@ export function escapeHTML(value) {
       ] || character,
   );
 }
+
+/** @param {Task[]} tasks @param {Date} now @param {string} range @param {string} priority */
+export function filterTasks(tasks, now, range, priority) {
+  const day = localDate(now);
+  const week = weekDays(now).map(localDate);
+  const month = day.slice(0, 7);
+  const year = day.slice(0, 4);
+  return tasks
+    .filter((task) => {
+      const matches =
+        range === "all" ||
+        (range === "today" && task.date === day) ||
+        (range === "week" && task.date >= week[0] && task.date <= week[6]) ||
+        (range === "month" && task.date.startsWith(month)) ||
+        (range === "year" && task.date.startsWith(year));
+      return matches && (priority === "all" || task.priority === priority);
+    })
+    .sort(
+      (a, b) => a.date.localeCompare(b.date) || Number(a.done) - Number(b.done),
+    );
+}

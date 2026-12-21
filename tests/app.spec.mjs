@@ -696,6 +696,9 @@ test("mobile dock stays above embedded badges and clears the notes editor", asyn
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await load(page, "notes");
+  const initialSave = await page.locator("#saveNoteBtn").boundingBox();
+  const initialDock = await page.locator(".bottom-nav").boundingBox();
+  expect(initialSave.y + initialSave.height).toBeLessThan(initialDock.y - 8);
   await page.evaluate(() => {
     const badge = document.createElement("iframe");
     badge.title = "Embedded host badge";

@@ -120,6 +120,45 @@ export function createMotion() {
         )
       : null;
 
+  const dock = document.querySelector(".bottom-nav");
+  const mobile = matchMedia("(max-width: 800px)");
+  let hasPopover =
+    dock instanceof HTMLElement && typeof dock.showPopover === "function";
+  if (dock instanceof HTMLElement && hasPopover) dock.popover = "manual";
+  function syncDock() {
+    if (!(dock instanceof HTMLElement)) return;
+    const modalOpen = !!document.querySelector("dialog[open]");
+    dock.toggleAttribute("data-modal-open", modalOpen);
+    if (!mobile.matches) root.style.setProperty("--dock-height", "0px");
+    if (!hasPopover) return;
+    try {
+      const visible = dock.matches(":popover-open");
+      if (mobile.matches && !modalOpen && !visible) dock.showPopover();
+      else if ((!mobile.matches || modalOpen) && visible) dock.hidePopover();
+    } catch {
+      hasPopover = false;
+      dock.removeAttribute("popover");
+    }
+  }
+  if (dock instanceof HTMLElement) {
+    new ResizeObserver((entries) => {
+      const height = entries[0]?.borderBoxSize[0]?.blockSize;
+      if (mobile.matches && height)
+        root.style.setProperty("--dock-height", `${Math.ceil(height)}px`);
+    }).observe(dock);
+  }
+  const dialogs = new MutationObserver(syncDock);
+  document
+    .querySelectorAll("dialog")
+    .forEach((element) =>
+      dialogs.observe(element, { attributes: true, attributeFilter: ["open"] }),
+    );
+  mobile.addEventListener("change", () => {
+    root.style.removeProperty("--dock-height");
+    syncDock();
+    invalidate();
+  });
+
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
@@ -200,6 +239,7 @@ export function createMotion() {
   preference.addEventListener("change", updatePreference);
   finePointer.addEventListener("change", clearPointer);
   function refresh() {
+    syncDock();
     document
       .querySelectorAll(".hero-row, .section-head, .card-head")
       .forEach((element) => {

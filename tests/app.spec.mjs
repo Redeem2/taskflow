@@ -682,3 +682,62 @@ test("editorial surfaces share tokens and reveal rules without blocking input", 
     page.getByRole("textbox", { name: "Note content", exact: true }),
   ).toHaveValue("The grain does not capture input.");
 });
+
+test("mobile dock stays above embedded badges and clears the notes editor", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await load(page, "notes");
+  await page.evaluate(() => {
+    const badge = document.createElement("iframe");
+    badge.title = "Embedded host badge";
+    badge.srcdoc = "<p>Host badge</p>";
+    badge.style.cssText =
+      "position:fixed;bottom:0;right:0;width:180px;height:96px;z-index:2147483647;border:0;background:#eee;";
+    document.body.append(badge);
+  });
+  await expect
+    .poll(() =>
+      page
+        .locator(".bottom-nav")
+        .evaluate((element) => element.matches(":popover-open")),
+    )
+    .toBe(true);
+  for (const route of ["home", "tasks", "train", "notes"]) {
+    const link = page.locator(`.bottom-nav a[href="#/${route}"]`);
+    const clear = await link.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return (
+        document
+          .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+          ?.closest("a") === element
+      );
+    });
+    expect(clear).toBe(true);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`#/${route}$`));
+  }
+  await page
+    .getByRole("textbox", { name: "Note content", exact: true })
+    .fill("Still editable with a host badge.");
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const save = await page.locator("#saveNoteBtn").boundingBox();
+  const dock = await page.locator(".bottom-nav").boundingBox();
+  expect(save.y + save.height).toBeLessThan(dock.y - 8);
+  await page.getByRole("button", { name: "Save note", exact: true }).click();
+  await expect(page.locator("#noteStatus")).toHaveText(
+    "Saved to your workspace",
+  );
+  await page.locator('.bottom-nav a[href="#/tasks"]').click();
+  await page.getByRole("button", { name: "New task", exact: true }).click();
+  await expect(page.locator(".bottom-nav")).not.toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".bottom-nav")).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expect(page.locator(".bottom-nav")).not.toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(page.locator(".bottom-nav")).toBeVisible();
+  await assertNoOverflow(page);
+});

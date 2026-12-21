@@ -522,6 +522,11 @@
                 ><button class="primary-btn" id="saveNoteBtn">Save note</button>
               </div>
             </article>
+            <article
+              class="card note-automation"
+              id="noteAutomation"
+              aria-label="Note automation"
+            ></article>
           </div>
         </section>
 
@@ -542,6 +547,7 @@
             </div>
           </div>
           <div class="card settings-card" id="platformSettings"></div>
+          <div class="card settings-card" id="automationSettings"></div>
           <div class="card settings-card">
             <div class="setting-row">
               <div>
@@ -704,8 +710,13 @@
             step="1"
             type="number"
             min="1"
-            value="45" /></label
-        ><button class="primary-btn full" type="submit">Save workout</button>
+            value="45"
+        /></label>
+        <section
+          id="exerciseBuilder"
+          aria-label="Structured exercise builder"
+        ></section>
+        <button class="primary-btn full" type="submit">Save workout</button>
       </form>
     </dialog>
     <script type="module" src="app.js"></script>

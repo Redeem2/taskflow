@@ -2590,3 +2590,179 @@ input[type="checkbox"] {
     filter: none;
   }
 }
+
+/* Suggestions remain drafts; structured prescriptions use ordinary form controls. */
+#automationSettings {
+  margin-bottom: 24px;
+}
+#automationSettings > p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+#automationSettings .form-grid {
+  margin: 20px 0 14px;
+}
+.note-automation {
+  grid-column: 2;
+}
+.note-automation .action-row {
+  margin-top: 0;
+}
+.automation-source {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.suggestion-card {
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.suggestion-card h4 {
+  font-size: 13px;
+}
+.suggestion-card p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin: 12px 0;
+}
+#exerciseBuilder {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 4px;
+  padding-top: 18px;
+}
+.builder-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.builder-heading h4 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.builder-heading p {
+  font-size: 11px;
+  margin: 0;
+}
+.exercise-picker {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 18px 0;
+}
+.exercise-picker label {
+  flex: 1;
+  min-width: 0;
+}
+.exercise-picker select {
+  width: 100%;
+  min-width: 0;
+}
+.exercise-picker > button {
+  flex-shrink: 0;
+}
+.exercise-row {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 16px 0;
+  min-width: 0;
+}
+.exercise-row legend {
+  color: var(--text-primary);
+  font-size: 13px;
+  padding: 0 6px;
+}
+.exercise-presets {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.exercise-presets button:last-child {
+  margin-left: auto;
+}
+.prescription-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.prescription-grid label {
+  min-width: 0;
+  font-size: 11px;
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  margin-top: 8px;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.stepper input {
+  padding: 10px 0;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.stepper button {
+  padding: 0;
+  width: 30px;
+  min-height: 40px;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+}
+.stepper button:hover {
+  color: var(--text-primary);
+  background: var(--bg-raised);
+}
+.workout-suggestion {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.workout-suggestion:hover {
+  border-color: var(--accent-red);
+}
+#workoutModal {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+@media (max-width: 800px) {
+  .note-automation {
+    grid-column: auto;
+  }
+}
+@media (max-width: 400px) {
+  .exercise-picker {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .builder-heading {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exercise-presets {
+    gap: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE = "taskflow-platform-v8-flame";
+const CACHE = "taskflow-platform-v9-automation";
 const SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,8 @@ const SHELL = [
   "./client/calendar.mjs",
   "./client/calendar-ui.mjs",
   "./client/streaks.mjs",
+  "./client/automation.mjs",
+  "./client/automation-ui.mjs",
   "./icons/flame.svg",
   "./manifest.json",
   "./public/favicon.svg",

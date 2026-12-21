@@ -1,3 +1,4 @@
+import { mountAutomation } from "./client/automation-ui.mjs";
 import { workspaceStreak, activityDay } from "./client/streaks.mjs";
 import { mountCalendar } from "./client/calendar-ui.mjs";
 import { mountPlatform } from "./client/platform-ui.mjs";
@@ -131,6 +132,17 @@ const calendar = mountCalendar({
   },
 });
 
+const automation = mountAutomation({
+  getState: () => data,
+  getWorkspace: () => store.activeId,
+  getNoteKey: () => selectedNoteId,
+  insertNote: (body) => {
+    const existing = field("#noteBody").value;
+    field("#noteBody").value = existing ? `${existing}\n\n${body}` : body;
+    rememberDraft();
+  },
+});
+
 function captureFocus() {
   const active = document.activeElement;
   if (!(active instanceof HTMLElement)) return () => {};
@@ -244,7 +256,7 @@ function render() {
       .sort((a, b) => b.date.localeCompare(a.date))
       .map(
         (workout) =>
-          `<div class="workout-log"><span class="workout-log-icon" aria-hidden="true"><span class="icon icon-train"></span></span><div class="workout-log-copy"><strong>${escapeHTML(workout.name)}</strong><small>${escapeHTML(workout.type)} · ${workout.duration} min</small></div><time datetime="${escapeHTML(workout.date)}">${prettyDate(workout.date)}</time><div class="workout-actions"><button class="text-btn" data-edit-workout="${workout.id}" aria-label="Edit ${escapeHTML(workout.name)}">Edit</button><button class="text-btn danger-btn" data-delete-workout="${workout.id}" aria-label="Delete ${escapeHTML(workout.name)}">Delete</button></div></div>`,
+          `<div class="workout-log"><span class="workout-log-icon" aria-hidden="true"><span class="icon icon-train"></span></span><div class="workout-log-copy"><strong>${escapeHTML(workout.name)}</strong><small>${escapeHTML(workout.type)} · ${workout.duration} min${workout.exercises?.length ? ` · ${workout.exercises.length} exercises` : ""}</small></div><time datetime="${escapeHTML(workout.date)}">${prettyDate(workout.date)}</time><div class="workout-actions"><button class="text-btn" data-edit-workout="${workout.id}" aria-label="Edit ${escapeHTML(workout.name)}">Edit</button><button class="text-btn danger-btn" data-delete-workout="${workout.id}" aria-label="Delete ${escapeHTML(workout.name)}">Delete</button></div></div>`,
       )
       .join("") ||
     emptyState(
@@ -485,6 +497,7 @@ $("#quickAddBtn").onclick = $("#addTaskBtn").onclick = () => openTaskModal();
 /** @param {import('./domain.mjs').Workout | null} [workout] @param {string} [date] */
 function openWorkoutModal(workout = null, date = iso(new Date())) {
   editingWorkoutId = workout?.id || null;
+  automation.setWorkout(workout?.exercises);
   $("#workoutModal h3").textContent = workout
     ? "Edit workout"
     : "Log a workout";
@@ -531,6 +544,7 @@ $("#workoutForm").onsubmit = (event) => {
     name: field("#workoutName").value.trim(),
     type: field("#workoutType").value,
     duration: Number(field("#workoutDuration").value),
+    exercises: automation.exercises,
     date: field("#workoutDate").value,
   };
   const existing = data.workouts.find((item) => item.id === editingWorkoutId);
@@ -667,6 +681,7 @@ async function saveMotivation() {
     : storageMessage;
 }
 function loadNote() {
+  automation.resetNotes();
   motion.reveal($(".note-editor"));
   const note = data.notes.find((item) => item.id === selectedNoteId);
   const draft = noteDrafts.get(selectedNoteId);

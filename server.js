@@ -225,6 +225,73 @@ app.put("/api/workspaces/:workspaceId", workspaceAccess, (req, res) => {
     res.status(400).json({ error: error.message });
   }
 });
+// Optional fixed deployment proxy. Provider credentials and destination stay on the server.
+const automationRate = new Map();
+app.post("/api/automation/suggest", async (req, res) => {
+  if (!process.env.TASKFLOW_AI_URL)
+    return res.status(503).json({ error: "No automation proxy configured" });
+  if (req.session.authenticated && !["pro", "team"].includes(req.session.plan))
+    return res
+      .status(403)
+      .json({ error: "Connected automation requires Pro or Team" });
+  const now = Date.now();
+  for (const [key, entry] of automationRate)
+    if (now - entry.start > 60000) automationRate.delete(key);
+  const bucket = automationRate.get(req.session.accountId) || {
+    start: now,
+    count: 0,
+  };
+  if (++bucket.count > 10)
+    return res
+      .status(429)
+      .json({ error: "Suggestion limit reached. Try again in a minute." });
+  automationRate.set(req.session.accountId, bucket);
+  try {
+    const { kind, context } = req.body;
+    if (
+      !["notes", "workouts"].includes(kind) ||
+      !context ||
+      typeof context !== "object" ||
+      JSON.stringify(context).length > 20000
+    )
+      return res.status(400).json({ error: "Invalid suggestion context" });
+    const endpoint = new URL(process.env.TASKFLOW_AI_URL);
+    if (
+      endpoint.protocol !== "https:" &&
+      !(
+        endpoint.protocol === "http:" &&
+        ["127.0.0.1", "localhost", "[::1]"].includes(endpoint.hostname)
+      )
+    )
+      throw new Error("Provider must use HTTPS");
+    const {
+      EXERCISES,
+      validateSuggestions,
+    } = require("./client/automation.mjs");
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(process.env.TASKFLOW_AI_KEY
+          ? { Authorization: `Bearer ${process.env.TASKFLOW_AI_KEY}` }
+          : {}),
+      },
+      body: JSON.stringify({
+        kind,
+        context,
+        exerciseCatalog: EXERCISES.map((item) => item.name),
+      }),
+      signal: AbortSignal.timeout(20000),
+      redirect: "error",
+    });
+    if (!response.ok) throw new Error("Provider unavailable");
+    res.json(validateSuggestions(kind, await response.json()));
+  } catch {
+    res
+      .status(502)
+      .json({ error: "Connected provider unavailable; use local suggestions" });
+  }
+});
 // Compatibility endpoints belong only to the local account.
 app.use(
   [

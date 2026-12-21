@@ -65,6 +65,7 @@ test("shell branding preserves route labels and renders clean small-size variant
     ["tasks", "Tasks"],
     ["train", "Train"],
     ["notes", "Notes"],
+    ["calendar", "Calendar"],
   ]) {
     await page.goto(`/#/${route}`);
     await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
@@ -100,7 +101,7 @@ test("shell branding preserves route labels and renders clean small-size variant
       .evaluate((element) => getComputedStyle(element).maskImage),
   ).toContain("public/brand/tf-mono.svg");
   if (testInfo.project.name === "mobile") {
-    await expect(page.locator(".bottom-nav a")).toHaveCount(4);
+    await expect(page.locator(".bottom-nav a")).toHaveCount(5);
     await expect(page.locator(".nav-brand")).toBeVisible();
     await expect(page.locator(".nav-brand")).toHaveCSS(
       "background-color",

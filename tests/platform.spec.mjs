@@ -202,6 +202,22 @@ test("structured workout presets steppers and suggested exercises persist throug
   await expect(
     page.getByRole("button", { name: "Push-up", exact: true }),
   ).toBeVisible();
+  await expect(page.locator("#exerciseSearch")).toHaveAttribute(
+    "placeholder",
+    "Search exercises",
+  );
+  const firstMatch = await page
+    .locator(".exercise-match")
+    .first()
+    .textContent();
+  await page.locator("#exerciseSearch").press("ArrowDown");
+  await expect(page.locator(".exercise-match").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#workoutModal")).toBeVisible();
+  await expect(page.locator(".exercise-row legend")).toHaveText(firstMatch);
+  await page
+    .getByRole("button", { name: `Remove ${firstMatch}`, exact: true })
+    .click();
   await page.locator("#exerciseSearch").fill("goblet");
   await page.getByRole("button", { name: "Goblet squat", exact: true }).click();
   await page.getByRole("button", { name: "3 × 12", exact: true }).click();
@@ -283,4 +299,40 @@ test("API validates revisions account boundary and malformed data without destru
     (await (await request.get("/api/workspaces/local", { headers })).json())
       .revision,
   ).toBe(before.revision);
+});
+
+test("workspace settings remain accessible at narrow widths and reject unsafe imports", async ({
+  page,
+}, testInfo) => {
+  await load(page, "settings");
+  await expect(
+    page.getByRole("link", { name: "Workspace settings", exact: true }),
+  ).toBeVisible();
+  for (const width of [320, testInfo.project.name === "mobile" ? 390 : 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+  await page
+    .locator("#importJSON")
+    .setInputFiles({
+      name: "future.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({ schemaVersion: 999, workspaces: [] }),
+      ),
+    });
+  await expect(page.locator("#importPreview")).toContainText(
+    "Unsupported backup version",
+  );
+  await expect(page.locator("#restoreBackup")).toBeHidden();
+  await expect(page.locator("#workspacePicker")).toHaveValue("local");
+  await page.screenshot({
+    path: `artifacts/platform-settings-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
 });

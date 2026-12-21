@@ -405,7 +405,7 @@ test("long entries fit at narrow mobile and tablet widths", async ({
       await load(page, route);
       await assertNoOverflow(page);
       await expect(
-        page.getByRole("link", { name: "RR workspace settings" }),
+        page.getByRole("link", { name: "Workspace settings" }),
       ).toBeVisible();
       if (width <= 800 && route === "tasks") {
         const edges = await page
@@ -451,6 +451,13 @@ test("offline shell restores local state and syncs queued changes on reconnect",
   await expect(page.locator("#fullTaskList")).toContainText("Created offline");
   await page.reload();
   await expect(page.locator("#fullTaskList")).toContainText("Created offline");
+  await page.goto("/#/train");
+  await page.getByRole("button", { name: "Log workout", exact: true }).click();
+  await page.locator("#exerciseSearch").fill("pullups");
+  await expect(
+    page.getByRole("button", { name: "Pull-up", exact: true }),
+  ).toBeVisible();
+  await page.locator("#workoutModal [data-close]").click();
   await context.setOffline(false);
   // Installed Chrome on macOS 12 does not emit online after an offline reload.
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
@@ -476,6 +483,7 @@ test("offline shell restores local state and syncs queued changes on reconnect",
   expect(cached.some((path) => path.startsWith("/api/"))).toBe(false);
   expect(cached).toContain("/styles.css");
   expect(cached).toContain("/motion.mjs");
+  expect(cached).toContain("/client/exercises.mjs");
   expect(cached).toContain("/textures/grain.png");
   expect(cached).toContain("/public/favicon.svg");
   expect(cached).toContain("/public/brand/tf-crimson.svg");

@@ -120,7 +120,7 @@ test.afterEach(async ({ page }) => {
   expect(page.taskflowErrors).toEqual([]);
 });
 
-test("all four views render without overflow or axe violations", async ({
+test("all main views render without overflow or axe violations", async ({
   page,
 }, testInfo) => {
   for (const [index, route] of ["home", "tasks", "train", "notes"].entries()) {
@@ -134,7 +134,7 @@ test("all four views render without overflow or axe violations", async ({
     });
   }
   if (testInfo.project.name === "mobile") {
-    await expect(page.locator(".bottom-nav a")).toHaveCount(4);
+    await expect(page.locator(".bottom-nav a")).toHaveCount(5);
     const boxes = await page.locator(".bottom-nav a").evaluateAll((elements) =>
       elements.map((element) => {
         const r = element.getBoundingClientRect();
@@ -297,7 +297,7 @@ test("workout create edit delete and weekly boundaries update both views", async
     .toBe(1);
 });
 
-test("notes support keyboard selection, drafts, explicit save and safe text", async ({
+test("notes autosave safely and retain keyboard selection and save shortcut", async ({
   page,
   request,
 }) => {
@@ -312,9 +312,11 @@ test("notes support keyboard selection, drafts, explicit save and safe text", as
   await page
     .getByRole("textbox", { name: "Note content", exact: true })
     .fill("Keep this while switching notes.");
-  await expect(page.locator("#noteStatus")).toHaveText("Unsaved changes");
+  await expect(page.locator("#noteStatus")).toContainText(
+    /Saved|saved|syncing/,
+  );
   await page.getByRole("button", { name: /Weekly reflection/ }).click();
-  await page.getByRole("button", { name: /Release checklist/ }).click();
+  await page.getByRole("button", { name: /A draft <script>/ }).click();
   await expect(
     page.getByRole("textbox", { name: "Note title", exact: true }),
   ).toHaveValue("A draft <script>");
@@ -342,7 +344,10 @@ test("navigation, history, skip link and reduced motion work without saving stat
 }) => {
   let writes = 0;
   page.on("request", (request) => {
-    if (request.url().endsWith("/api/state") && request.method() === "PUT")
+    if (
+      request.url().endsWith("/api/workspaces/local") &&
+      request.method() === "PUT"
+    )
       writes++;
   });
   await load(page, "tasks");
@@ -492,7 +497,7 @@ test("rapid changes are serialized and goal completion stays capped", async ({
     duration: 20,
   }));
   await reset(request, state);
-  await page.route("**/api/state", async (route) => {
+  await page.route("**/api/workspaces/local", async (route) => {
     if (route.request().method() === "PUT")
       await new Promise((resolve) => setTimeout(resolve, 80));
     await route.continue();

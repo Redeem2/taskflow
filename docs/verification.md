@@ -1,5 +1,7 @@
 # Taskflow verification
 
+This document records the first refactor. See [motion polish verification](motion-polish.md) for the second pass and current test coverage.
+
 The refactor preserves the vanilla JavaScript/Express/SQLite stack and the existing workspace data. The implementation and test commands are described in [README](../README.md); baseline findings are in [the audit](audit.md).
 
 ## Checks

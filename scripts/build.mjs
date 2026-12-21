@@ -15,6 +15,7 @@ await Promise.all([
   build({
     entryPoints: ["styles.css"],
     outfile: "dist/styles.css",
+    logOverride: { "css-syntax-error": "error" },
     minify: true,
     target: ["es2022"],
   }),

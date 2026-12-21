@@ -470,6 +470,8 @@ test("offline shell restores local state and syncs queued changes on reconnect",
   });
   expect(cached.some((path) => path.startsWith("/api/"))).toBe(false);
   expect(cached).toContain("/styles.css");
+  expect(cached).toContain("/motion.mjs");
+  expect(cached).toContain("/textures/grain.png");
 });
 
 test("rapid changes are serialized and goal completion stays capped", async ({
@@ -563,13 +565,10 @@ test("metric transitions preserve final accessible values and retained chart bar
   page,
 }) => {
   await load(page);
-  const typography = await page
-    .locator("#workoutBig")
-    .evaluate((element) => ({
-      display: getComputedStyle(element).fontSize,
-      number: getComputedStyle(element.querySelector(".counter-number"))
-        .fontSize,
-    }));
+  const typography = await page.locator("#workoutBig").evaluate((element) => ({
+    display: getComputedStyle(element).fontSize,
+    number: getComputedStyle(element.querySelector(".counter-number")).fontSize,
+  }));
   expect(typography.number).toBe(typography.display);
   await page
     .locator(".bar")

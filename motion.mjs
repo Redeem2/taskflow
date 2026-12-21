@@ -105,6 +105,21 @@ export function createMotion() {
     fills.set(element, { value, from, animation });
   }
 
+  const observedRules = new WeakSet();
+  const rules =
+    typeof IntersectionObserver === "function"
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.setAttribute("data-revealed", "");
+              rules?.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.15 },
+        )
+      : null;
+
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
@@ -185,6 +200,15 @@ export function createMotion() {
   preference.addEventListener("change", updatePreference);
   finePointer.addEventListener("change", clearPointer);
   function refresh() {
+    document
+      .querySelectorAll(".hero-row, .section-head, .card-head")
+      .forEach((element) => {
+        if (observedRules.has(element)) return;
+        element.setAttribute("data-rule", "");
+        observedRules.add(element);
+        if (rules) rules.observe(element);
+        else element.setAttribute("data-revealed", "");
+      });
     document
       .querySelectorAll(surfaces)
       .forEach((element) => element.setAttribute("data-sheen", ""));

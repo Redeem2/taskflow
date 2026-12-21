@@ -8,6 +8,7 @@ const SHELL = [
   "./storage.mjs",
   "./motion.mjs",
   "./manifest.json",
+  "./textures/grain.png",
   "./icons/house.svg",
   "./icons/list-todo.svg",
   "./icons/dumbbell.svg",

@@ -628,3 +628,57 @@ test("metric transitions preserve final accessible values and retained chart bar
   });
   expect(reduced).toEqual({ previous: 0, animations: 0, count: "4 / 4" });
 });
+
+test("editorial surfaces share tokens and reveal rules without blocking input", async ({
+  page,
+}) => {
+  await load(page);
+  const appearance = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const grain = getComputedStyle(document.body, "::before");
+    return {
+      canvas: root.getPropertyValue("--bg-canvas").trim(),
+      surface: root.getPropertyValue("--bg-surface").trim(),
+      primary: root.getPropertyValue("--text-primary").trim(),
+      muted: root.getPropertyValue("--text-muted").trim(),
+      accent: root.getPropertyValue("--text-accent").trim(),
+      grain: grain.backgroundImage,
+      pointer: grain.pointerEvents,
+      opacity: Number(grain.opacity),
+    };
+  });
+  expect(appearance).toMatchObject({
+    canvas: "#090809",
+    surface: "#120e10",
+    primary: "#f5f2f2",
+    muted: "#a39a9d",
+    accent: "#f43f5e",
+    pointer: "none",
+  });
+  expect(appearance.grain).toContain("grain.png");
+  expect(appearance.opacity).toBeLessThan(0.05);
+  await page.locator(".workout-card .card-head").scrollIntoViewIfNeeded();
+  await expect(page.locator(".workout-card .card-head")).toHaveAttribute(
+    "data-revealed",
+    "",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page
+      .locator(".workout-card .card-head")
+      .evaluate(
+        (element) => getComputedStyle(element, "::after").transitionDuration,
+      ),
+  ).toBe("0s");
+  await load(page, "notes");
+  await expect(page.locator("#notesView .section-index")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await page
+    .getByRole("textbox", { name: "Note content", exact: true })
+    .fill("The grain does not capture input.");
+  await expect(
+    page.getByRole("textbox", { name: "Note content", exact: true }),
+  ).toHaveValue("The grain does not capture input.");
+});

@@ -230,6 +230,7 @@ for (const asset of [
   "motion.mjs",
   "sw.js",
   "manifest.json",
+  "textures/grain.png",
 ]) {
   app.get(`/${asset}`, (_req, res) => {
     res.set("Cache-Control", "no-cache");

@@ -26,6 +26,7 @@ await Promise.all([
     "storage.mjs",
     "motion.mjs",
     "icons",
+    "textures",
   ].map((file) => cp(file, `dist/${file}`, { recursive: true })),
 ]);
 console.log("Built Taskflow browser assets in dist/");

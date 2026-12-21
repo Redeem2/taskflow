@@ -1,17 +1,17 @@
 :root {
   color-scheme: dark;
-  --bg-canvas: #0b0a0b;
-  --bg-surface: #141214;
-  --bg-raised: #1c191c;
+  --bg-canvas: #090809;
+  --bg-surface: #120e10;
+  --bg-raised: #1b1518;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.18);
   --border-control: #6f6469;
-  --text-primary: #f4f1f1;
-  --text-muted: #9a9294;
+  --text-primary: #f5f2f2;
+  --text-muted: #a39a9d;
   --accent-red: #e11d48;
   --accent-red-hover: #be123c;
   --accent-soft: rgba(225, 29, 72, 0.1);
-  --text-accent: #fb7185;
+  --text-accent: #f43f5e;
   --radius: 12px;
   --duration: 180ms;
 }
@@ -79,7 +79,7 @@ textarea {
 }
 ::selection {
   background: var(--accent-red-hover);
-  color: white;
+  color: var(--text-primary);
 }
 :disabled {
   cursor: not-allowed;
@@ -350,14 +350,14 @@ input[type="number"],
 }
 .primary-btn,
 .save-motivation {
-  background: var(--accent-red);
-  color: #fff;
+  background: var(--accent-red-hover);
+  color: var(--text-primary);
   border-color: var(--accent-red);
 }
 .primary-btn:hover,
 .save-motivation:hover {
   background: var(--accent-red-hover);
-  border-color: var(--accent-red-hover);
+  border-color: var(--text-accent);
 }
 .primary-btn:active,
 .secondary-btn:active {
@@ -591,7 +591,7 @@ input[type="number"],
   place-items: center;
   background: var(--accent-red);
   border-color: var(--accent-red);
-  color: #fff;
+  color: var(--text-primary);
   font-size: 11px;
 }
 .task-row strong {
@@ -985,7 +985,7 @@ textarea:focus {
   border-color: var(--accent-red);
 }
 .toggle.on i {
-  background: white;
+  background: var(--text-primary);
   transform: translateX(17px);
 }
 dialog {
@@ -1336,7 +1336,7 @@ label {
   height: 27px;
   border-radius: 7px;
   background: var(--accent-red);
-  color: white;
+  color: var(--text-primary);
 }
 .brand-mark .icon {
   width: 17px;
@@ -1414,8 +1414,8 @@ label {
   left: 16px;
   z-index: 100;
   padding: 10px 16px;
-  background: var(--accent-red);
-  color: white;
+  background: var(--accent-red-hover);
+  color: var(--text-primary);
   border-radius: 6px;
   transform: translateY(-160%);
 }
@@ -1986,4 +1986,84 @@ label {
 }
 .workout-hero .goal-meter {
   margin-bottom: 16px;
+}
+
+/* Static grain stays beneath content; all application surfaces share these tokens. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("textures/grain.png") repeat;
+  opacity: 0.035;
+  pointer-events: none;
+}
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+.topbar h1 {
+  letter-spacing: -0.055em;
+}
+.hero-row h2,
+.section-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  letter-spacing: -0.035em;
+}
+.section-index {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font:
+    500 10px/1.5 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.hero-row[data-rule],
+.section-head[data-rule] {
+  padding-bottom: 20px;
+}
+[data-rule] {
+  position: relative;
+}
+[data-rule]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--accent-red) 0 28px,
+    var(--border-subtle) 28px
+  );
+  transform-origin: left;
+  transform: scaleX(1);
+}
+.card-head[data-rule]::after {
+  bottom: -12px;
+}
+.card-head.list-heading[data-rule]::after {
+  bottom: 0;
+}
+html[data-motion="full"] [data-rule]::after {
+  transform: scaleX(0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-motion="full"] [data-rule][data-revealed]::after {
+  transform: scaleX(1);
+}
+@media (max-width: 380px) {
+  .hero-row h2,
+  .section-head h2 {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rule]::after {
+    transform: none !important;
+  }
 }

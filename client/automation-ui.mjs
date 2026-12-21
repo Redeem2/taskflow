@@ -1,5 +1,5 @@
+import { findExercises } from "./exercises.mjs";
 import {
-  EXERCISES,
   automationContext,
   createAutomation,
   httpProvider,
@@ -13,7 +13,7 @@ export function mountAutomation({ getState, getWorkspace }) {
   const input = (/** @type {string} */ selector) =>
     /** @type {HTMLInputElement} */ ($(selector));
   $("#automationSettings").innerHTML =
-    `<div class="card-head"><div><p class="muted">AUTOMATION / OPTIONAL</p><h3>Useful suggestions. Your choice.</h3></div><span class="pill" id="providerLabel">Local</span></div><p class="muted">Local templates work offline and send nothing. Connected suggestions send recent task titles and training details only when you request them. Always review before applying.</p><div class="form-grid"><label class="platform-field">Provider<select id="automationProvider"><option value="local">Local / offline</option><option value="proxy">Deployment proxy</option><option value="byok">Bring your own provider</option></select></label><label class="platform-field">Provider endpoint<input id="providerEndpoint" type="url" placeholder="https://your-provider.example/suggest" autocomplete="off"></label></div><label class="platform-field">API key (this tab only)<input id="providerKey" type="password" autocomplete="off" placeholder="Optional bearer token"></label><div class="action-row"><button class="secondary-btn" id="configureProvider">Use provider</button><button class="text-btn" id="clearProvider">Clear connection</button></div><p class="muted" id="providerStatus" role="status">No API key is stored in browser storage, backups, or source code. A connected endpoint must implement the Taskflow suggestion contract.</p>`;
+    `<div class="card-head"><div><p class="muted">AUTOMATION / OPTIONAL</p><h3>Useful suggestions. Your choice.</h3></div><span class="pill" id="providerLabel">Local</span></div><p class="muted">Local templates work offline and send nothing. Connected suggestions send recent task titles and training details only when you request them. Always review before applying.</p><div class="form-grid"><label class="platform-field">Provider<select id="automationProvider"><option value="local">Local / offline</option><option value="proxy">Deployment proxy</option><option value="byok">Bring your own provider</option></select></label><label class="platform-field">Provider endpoint<input id="providerEndpoint" type="url" placeholder="HTTPS endpoint URL" autocomplete="off"></label></div><label class="platform-field">API key (this tab only)<input id="providerKey" type="password" autocomplete="off" placeholder="Optional bearer token"></label><div class="action-row"><button class="secondary-btn" id="configureProvider">Use provider</button><button class="text-btn" id="clearProvider">Clear connection</button></div><p class="muted" id="providerStatus" role="status">No API key is stored in browser storage, backups, or source code. A connected endpoint must implement the Taskflow suggestion contract.</p>`;
   $("#configureProvider").onclick = () => {
     try {
       const mode = input("#automationProvider").value;
@@ -50,7 +50,7 @@ export function mountAutomation({ getState, getWorkspace }) {
       "Connection and in-memory credential cleared.";
   };
   const builder = $("#exerciseBuilder");
-  builder.innerHTML = `<div class="builder-heading"><div><h4>Exercise plan</h4><p class="muted">Optional · weight in kg · RPE from 1–10</p></div><button class="text-btn" type="button" id="suggestWorkout">Suggest exercises</button></div><div class="exercise-search"><label class="platform-field" for="exerciseSearch">Find an exercise<input id="exerciseSearch" type="search" autocomplete="off" placeholder="Type an exercise, e.g. p for push-up" aria-controls="exerciseMatches" aria-describedby="exerciseSearchStatus"></label><p class="muted automation-source" id="exerciseSearchStatus" role="status">Type to see matching exercises.</p><div id="exerciseMatches" class="exercise-matches" role="group" aria-label="Matching exercises"></div></div><div id="exerciseRows"></div><p class="muted automation-source" id="workoutSuggestionStatus" role="status">Build your own plan or start with a suggestion. Adapt it to your ability.</p><div id="workoutSuggestions"></div>`;
+  builder.innerHTML = `<div class="builder-heading"><div><h4>Exercise plan</h4><p class="muted">Optional · weight in kg · RPE from 1–10</p></div><button class="text-btn" type="button" id="suggestWorkout">Suggest exercises</button></div><div class="exercise-search"><label class="platform-field" for="exerciseSearch">Find an exercise<input id="exerciseSearch" type="search" autocomplete="off" placeholder="Search exercises" aria-controls="exerciseMatches" aria-describedby="exerciseSearchStatus"></label><p class="muted automation-source" id="exerciseSearchStatus" role="status">Type to see matching exercises.</p><div id="exerciseMatches" class="exercise-matches" role="group" aria-label="Matching exercises"></div></div><div id="exerciseRows"></div><p class="muted automation-source" id="workoutSuggestionStatus" role="status">Build your own plan or start with a suggestion. Adapt it to your ability.</p><div id="workoutSuggestions"></div>`;
   /** @type {import('../domain.mjs').Exercise[]} */ let exercises = [];
   let workoutController = new AbortController();
   const bounds = {
@@ -139,21 +139,12 @@ export function mountAutomation({ getState, getWorkspace }) {
   }
   function searchExercises() {
     const query = input("#exerciseSearch").value.trim().toLowerCase();
-    const matches = query
-      ? EXERCISES.filter(
-          (exercise) =>
-            exercise.name
-              .toLowerCase()
-              .split(/[\s-]+/)
-              .some((word) => word.startsWith(query)) ||
-            exercise.name.toLowerCase().includes(query),
-        )
-      : [];
+    const matches = findExercises(query);
     $("#exerciseSearchStatus").textContent = query
-      ? `${matches.length} matching exercise${matches.length === 1 ? "" : "s"}. Select one to add it.`
+      ? `${matches.length} matching exercise${matches.length === 1 ? "" : "s"}${matches.length > 24 ? " · showing the first 24. Keep typing to narrow the results" : ". Select one to add it"}.`
       : "Type to see matching exercises.";
     $("#exerciseMatches").replaceChildren(
-      ...matches.map((exercise) => {
+      ...matches.slice(0, 24).map((exercise) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "exercise-match";

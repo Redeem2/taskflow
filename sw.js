@@ -1,4 +1,4 @@
-const CACHE = "taskflow-platform-v9-automation";
+const CACHE = "taskflow-platform-v10-exercise-library";
 const SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const SHELL = [
   "./client/calendar-ui.mjs",
   "./client/streaks.mjs",
   "./client/automation.mjs",
+  "./client/exercises.mjs",
   "./client/automation-ui.mjs",
   "./icons/flame.svg",
   "./manifest.json",

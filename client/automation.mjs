@@ -1,21 +1,6 @@
 /** Provider contract: generate(kind, context, signal) returns validated JSON. No credential is persisted. */
-export const EXERCISES = [
-  { name: "Goblet squat", group: "Lower body" },
-  { name: "Romanian deadlift", group: "Lower body" },
-  { name: "Reverse lunge", group: "Lower body" },
-  { name: "Glute bridge", group: "Lower body" },
-  { name: "Push-up", group: "Upper body" },
-  { name: "Dumbbell bench press", group: "Upper body" },
-  { name: "Dumbbell row", group: "Upper body" },
-  { name: "Lat pulldown", group: "Upper body" },
-  { name: "Overhead press", group: "Upper body" },
-  { name: "Dead bug", group: "Core" },
-  { name: "Bird dog", group: "Core" },
-  { name: "Calf raise", group: "Lower body" },
-  { name: "Bodyweight squat", group: "Mobility" },
-  { name: "Thoracic rotation", group: "Mobility" },
-  { name: "Band pull-apart", group: "Mobility" },
-];
+import { EXERCISES } from "./exercises.mjs";
+export { EXERCISES } from "./exercises.mjs";
 /** Minimize context sent to a connected provider. @param {import('../domain.mjs').State} state */
 export function automationContext(state) {
   return {

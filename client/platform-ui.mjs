@@ -32,6 +32,14 @@ export function mountPlatform({ store, getState, onSwitch, save }) {
     (element("platformMessage").textContent = text);
   const picker = /** @type {HTMLSelectElement} */ (element("workspacePicker"));
   function refresh() {
+    const name =
+      store.workspaces.find(
+        (/** @type {{id:string}} */ w) => w.id === store.activeId,
+      )?.name || "Workspace";
+    document.querySelectorAll("[data-workspace-name]").forEach((element) => {
+      element.textContent = name;
+      element.setAttribute("title", name);
+    });
     if (document.activeElement !== picker) {
       picker.replaceChildren(
         ...store.workspaces.map(

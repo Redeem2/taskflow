@@ -2807,3 +2807,33 @@ input[type="checkbox"] {
 .stepper button:focus-visible {
   background: var(--accent-soft);
 }
+
+#platformSettings,
+#automationSettings {
+  padding: 24px;
+}
+#platformSettings .setting-row {
+  padding-inline: 0;
+}
+.workspace-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.profile-card > div:last-child {
+  min-width: 0;
+}
+.profile-card strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-foot b {
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  #platformSettings,
+  #automationSettings {
+    padding: 20px;
+  }
+}

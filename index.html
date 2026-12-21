@@ -68,7 +68,9 @@
           </button>
         </div>
         <div class="sidebar-content" id="sidebarContent">
-          <div class="workspace-label">PERSONAL WORKSPACE</div>
+          <div class="workspace-label" data-workspace-name>
+            Personal workspace
+          </div>
           <nav class="nav-list" aria-label="Primary navigation">
             <a
               class="nav-item active"
@@ -149,9 +151,16 @@
               ><span id="storageStatus">Ready when you are</span>
             </div>
             <div class="profile-card">
-              <div class="avatar" aria-hidden="true">RR</div>
+              <div class="avatar" aria-hidden="true">
+                <img
+                  src="public/brand/tf-bone.svg"
+                  width="18"
+                  height="14"
+                  alt=""
+                />
+              </div>
               <div>
-                <strong>Red's workspace</strong
+                <strong data-workspace-name>Personal workspace</strong>
                 ><small>A little more intentional.</small>
               </div>
             </div>
@@ -187,9 +196,14 @@
             ><a
               class="avatar small"
               href="#/settings"
-              aria-label="RR workspace settings"
-              >RR</a
-            >
+              aria-label="Workspace settings"
+              ><img
+                src="public/brand/tf-bone.svg"
+                width="16"
+                height="12"
+                alt=""
+                aria-hidden="true"
+            /></a>
           </div>
         </header>
 
@@ -576,7 +590,8 @@
         </section>
         <footer class="shell-foot">
           <span
-            >Taskflow <span aria-hidden="true">/</span> Personal workspace</span
+            >Taskflow <span aria-hidden="true">/</span>
+            <b data-workspace-name>Personal workspace</b></span
           ><span id="appStatus" role="status">Loading workspace…</span>
         </footer>
       </main>

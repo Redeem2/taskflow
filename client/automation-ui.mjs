@@ -50,23 +50,7 @@ export function mountAutomation({ getState, getWorkspace }) {
       "Connection and in-memory credential cleared.";
   };
   const builder = $("#exerciseBuilder");
-  builder.innerHTML = `<div class="builder-heading"><div><h4>Exercise plan</h4><p class="muted">Optional · weight in kg · RPE from 1–10</p></div><button class="text-btn" type="button" id="suggestWorkout">Suggest exercises</button></div><div class="exercise-picker"><label class="platform-field">Exercise<select id="exercisePicker">${[
-    "Lower body",
-    "Upper body",
-    "Core",
-    "Mobility",
-  ]
-    .map(
-      (group) =>
-        `<optgroup label="${group}">${EXERCISES.filter(
-          (item) => item.group === group,
-        )
-          .map((item) => `<option>${esc(item.name)}</option>`)
-          .join("")}</optgroup>`,
-    )
-    .join(
-      "",
-    )}</select></label><button type="button" class="secondary-btn" id="addExercise">Add exercise</button></div><div id="exerciseRows"></div><p class="muted automation-source" id="workoutSuggestionStatus" role="status">Build your own plan or start with a suggestion. Adapt it to your ability.</p><div id="workoutSuggestions"></div>`;
+  builder.innerHTML = `<div class="builder-heading"><div><h4>Exercise plan</h4><p class="muted">Optional · weight in kg · RPE from 1–10</p></div><button class="text-btn" type="button" id="suggestWorkout">Suggest exercises</button></div><div class="exercise-search"><label class="platform-field" for="exerciseSearch">Find an exercise<input id="exerciseSearch" type="search" autocomplete="off" placeholder="Type an exercise, e.g. p for push-up" aria-controls="exerciseMatches" aria-describedby="exerciseSearchStatus"></label><p class="muted automation-source" id="exerciseSearchStatus" role="status">Type to see matching exercises.</p><div id="exerciseMatches" class="exercise-matches" role="group" aria-label="Matching exercises"></div></div><div id="exerciseRows"></div><p class="muted automation-source" id="workoutSuggestionStatus" role="status">Build your own plan or start with a suggestion. Adapt it to your ability.</p><div id="workoutSuggestions"></div>`;
   /** @type {import('../domain.mjs').Exercise[]} */ let exercises = [];
   let workoutController = new AbortController();
   const bounds = {
@@ -149,21 +133,52 @@ export function mountAutomation({ getState, getWorkspace }) {
           1,
         );
         renderExercises();
-        $("#addExercise").focus();
+        input("#exerciseSearch").focus();
       }),
     );
   }
-  $("#addExercise").onclick = () => {
-    if (exercises.length >= 50) return;
-    exercises.push({
-      name: input("#exercisePicker").value,
-      sets: 3,
-      reps: 8,
-      weight: 0,
-      rpe: 6,
-    });
-    renderExercises();
-  };
+  function searchExercises() {
+    const query = input("#exerciseSearch").value.trim().toLowerCase();
+    const matches = query
+      ? EXERCISES.filter(
+          (exercise) =>
+            exercise.name
+              .toLowerCase()
+              .split(/[\s-]+/)
+              .some((word) => word.startsWith(query)) ||
+            exercise.name.toLowerCase().includes(query),
+        )
+      : [];
+    $("#exerciseSearchStatus").textContent = query
+      ? `${matches.length} matching exercise${matches.length === 1 ? "" : "s"}. Select one to add it.`
+      : "Type to see matching exercises.";
+    $("#exerciseMatches").replaceChildren(
+      ...matches.map((exercise) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "exercise-match";
+        button.textContent = exercise.name;
+        button.onclick = () => {
+          if (exercises.length >= 50) return;
+          exercises.push({
+            name: exercise.name,
+            sets: 3,
+            reps: 8,
+            weight: 0,
+            rpe: 6,
+          });
+          renderExercises();
+          input("#exerciseSearch").value = "";
+          searchExercises();
+          input("#exerciseSearch").focus();
+          $("#exerciseSearchStatus").textContent =
+            `${exercise.name} added. Type to find another exercise.`;
+        };
+        return button;
+      }),
+    );
+  }
+  input("#exerciseSearch").oninput = searchExercises;
   $("#suggestWorkout").onclick = async () => {
     workoutController.abort();
     workoutController = new AbortController();
@@ -229,6 +244,8 @@ export function mountAutomation({ getState, getWorkspace }) {
     },
     setWorkout(/** @type {import('../domain.mjs').Exercise[]} */ next = []) {
       workoutController.abort();
+      input("#exerciseSearch").value = "";
+      searchExercises();
       exercises = structuredClone(next);
       renderExercises();
       $("#workoutSuggestions").replaceChildren();

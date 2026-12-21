@@ -2766,3 +2766,36 @@ input[type="checkbox"] {
     gap: 12px;
   }
 }
+
+.exercise-search {
+  margin: 20px 0;
+}
+.exercise-search input {
+  width: 100%;
+  min-width: 0;
+}
+.exercise-search > p {
+  margin: 10px 0;
+}
+.exercise-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.exercise-match {
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 12px;
+  min-height: 40px;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.exercise-match:hover {
+  border-color: var(--accent-red);
+  background: var(--bg-raised);
+}

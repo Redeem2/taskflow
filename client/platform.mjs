@@ -49,7 +49,7 @@ export function validateState(value) {
         throw new Error(`Invalid or duplicate ${collection} entry`);
       ids.add(item.id);
       const name = collection === "workouts" ? item.name : item.title;
-      if (typeof name !== "string" || !name.trim() || name.length > 200)
+      if (typeof name !== "string" || !name.trim() || name.length > 2000)
         throw new Error(`Invalid ${collection} title`);
       if (
         collection === "tasks" &&

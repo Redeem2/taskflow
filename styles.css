@@ -2150,3 +2150,50 @@ dialog[data-dialog-phase="closing"]::backdrop {
     min-height: 230px;
   }
 }
+
+/* TF identity uses the same vector geometry in the sidebar, header and dock. */
+.brand-mark {
+  width: 36px;
+  height: 27px;
+  border-radius: 0;
+  background: transparent;
+}
+.brand-image {
+  display: block;
+  width: 36px;
+  height: 27px;
+}
+.header-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.header-eyebrow .eyebrow {
+  margin: 0;
+}
+.header-mark {
+  padding-block: 3px;
+  margin-block: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.header-mark img {
+  display: block;
+  width: 24px;
+  height: 18px;
+}
+.nav-brand {
+  display: block;
+  width: 24px;
+  height: 20px;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("brand/tf-mono.svg") center / contain no-repeat;
+}
+.bottom-nav .active .nav-brand {
+  color: var(--accent-red);
+}

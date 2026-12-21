@@ -42,7 +42,13 @@
         <div class="brand-row">
           <a class="brand" href="#/home" aria-label="Taskflow home"
             ><span class="brand-mark"
-              ><span class="icon icon-check" aria-hidden="true"></span></span
+              ><img
+                class="brand-image"
+                src="brand/tf-crimson.svg"
+                width="36"
+                height="27"
+                alt=""
+                aria-hidden="true" /></span
             ><span class="brand-name"
               >taskflow<span class="brand-period">.</span></span
             ></a
@@ -142,7 +148,17 @@
       <main class="main-content" id="main-content">
         <header class="topbar">
           <div>
-            <p class="eyebrow" id="workspaceLabel">WORKSPACE / HOME</p>
+            <div class="header-eyebrow">
+              <a class="header-mark" href="#/home" aria-label="Taskflow home"
+                ><img
+                  src="brand/tf-bone.svg"
+                  width="24"
+                  height="18"
+                  alt=""
+                  aria-hidden="true"
+              /></a>
+              <p class="eyebrow" id="workspaceLabel">WORKSPACE / HOME</p>
+            </div>
             <h1 id="pageTitle" tabindex="-1">Your day, in focus.</h1>
           </div>
           <div class="top-actions">
@@ -529,8 +545,7 @@
         data-nav
         href="#/home"
         aria-current="page"
-        ><span class="icon icon-home" aria-hidden="true"></span
-        ><span>Home</span></a
+        ><span class="nav-brand" aria-hidden="true"></span><span>Home</span></a
       ><a data-view="tasks" data-nav href="#/tasks"
         ><span class="icon icon-tasks" aria-hidden="true"></span
         ><span>Tasks</span></a

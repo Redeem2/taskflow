@@ -235,6 +235,7 @@ export function createMotion() {
       : null;
 
   const dock = document.querySelector(".bottom-nav");
+  const contentPane = document.querySelector(".main-content");
   const mobile = matchMedia("(max-width: 800px)");
   let hasPopover =
     dock instanceof HTMLElement && typeof dock.showPopover === "function";
@@ -280,11 +281,22 @@ export function createMotion() {
     frame = 0;
     // Read phase. No style writes precede geometry reads in this frame.
     if (rangeDirty) {
-      scrollRange = Math.max(0, root.scrollHeight - innerHeight);
+      scrollRange =
+        contentPane instanceof HTMLElement && mobile.matches
+          ? Math.max(0, contentPane.scrollHeight - contentPane.clientHeight)
+          : Math.max(0, root.scrollHeight - innerHeight);
       rangeDirty = false;
     }
     const progress = scrollRange
-      ? Math.min(1, Math.max(0, scrollY / scrollRange))
+      ? Math.min(
+          1,
+          Math.max(
+            0,
+            (contentPane instanceof HTMLElement && mobile.matches
+              ? contentPane.scrollTop
+              : scrollY) / scrollRange,
+          ),
+        )
       : 0;
     const target =
       !preference.matches && finePointer.matches && hovered?.isConnected
@@ -337,6 +349,14 @@ export function createMotion() {
   );
   window.addEventListener("blur", clearPointer);
   window.addEventListener("scroll", clearPointer, { passive: true });
+  contentPane?.addEventListener(
+    "scroll",
+    () => {
+      rangeDirty = true;
+      clearPointer();
+    },
+    { passive: true },
+  );
   function invalidate() {
     rangeDirty = true;
     schedule();

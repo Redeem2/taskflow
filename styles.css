@@ -1860,7 +1860,7 @@ label {
     letter-spacing: 0.08em;
   }
   .note-editor {
-    min-height: 400px;
+    min-height: 320px;
   }
   .workout-actions {
     justify-content: flex-end;
@@ -2108,7 +2108,9 @@ html[data-motion="full"] [data-rule][data-revealed]::after {
     border: 0;
     border-top: 1px solid var(--border-subtle);
     overflow: visible;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
   }
   .view :is(a, button, input, select, textarea) {
     scroll-margin-block-end: calc(var(--dock-height) + 16px);
@@ -2155,7 +2157,7 @@ dialog[data-dialog-phase="closing"]::backdrop {
 @media (max-width: 800px) {
   /* Leave the note actions clear of the dock at the primary mobile viewport. */
   .note-editor textarea {
-    min-height: 230px;
+    min-height: 150px;
   }
 }
 
@@ -2471,7 +2473,7 @@ input[type="checkbox"] {
 }
 @media (max-width: 800px) {
   .bottom-nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .bottom-nav a {
     min-width: 0;
@@ -2860,4 +2862,75 @@ input[type="checkbox"] {
 }
 .streak-state.lit {
   color: var(--text-accent);
+}
+
+/* Mobile has a scroll viewport above the dock, so the dock never covers content. */
+@media (max-width: 800px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  .app-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main-content {
+    height: calc(100dvh - var(--dock-height));
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+    padding-bottom: var(--space-6);
+    scroll-padding-block: var(--space-6);
+  }
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+  }
+  .topbar > div:first-child {
+    display: contents;
+  }
+  .header-eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    min-width: 0;
+  }
+  .header-eyebrow .eyebrow {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+  .top-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: var(--space-2);
+  }
+  .top-actions time {
+    display: none;
+  }
+  .topbar h1 {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .note-tile p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .section-head {
+    margin-bottom: var(--space-4);
+  }
+  .bottom-nav a {
+    min-height: 48px;
+  }
+}
+.calendar-shortcut[aria-current="page"] {
+  color: var(--text-accent);
+  border-color: var(--accent-red);
 }

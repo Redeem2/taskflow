@@ -428,6 +428,7 @@ function showRoute(focus = true) {
   document.title = `${label} · Taskflow`;
   if (focus) $("#pageTitle").focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  $("#main-content").scrollTo(0, 0);
   motion.refresh();
   if (focus) motion.reveal($(`#${view}View`));
 }

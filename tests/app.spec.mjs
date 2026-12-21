@@ -472,6 +472,11 @@ test("offline shell restores local state and syncs queued changes on reconnect",
   expect(cached).toContain("/styles.css");
   expect(cached).toContain("/motion.mjs");
   expect(cached).toContain("/textures/grain.png");
+  expect(cached).toContain("/favicon.svg");
+  expect(cached).toContain("/brand/tf-crimson.svg");
+  expect(cached).toContain("/brand/tf-bone.svg");
+  expect(cached).toContain("/brand/tf-mono.svg");
+  expect(cached).toContain("/icons/icon-maskable-512.png");
 });
 
 test("rapid changes are serialized and goal completion stays capped", async ({

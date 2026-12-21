@@ -220,6 +220,21 @@ app.put("/api/state", (req, res) => {
   }
 });
 
+// Source public assets and the flattened production build share browser URLs.
+const publicDirectory = process.env.STATIC_DIR
+  ? staticDirectory
+  : path.join(__dirname, "public");
+app.get("/favicon.svg", (_req, res) => {
+  res.set("Cache-Control", "no-cache");
+  res.sendFile(path.join(publicDirectory, "favicon.svg"));
+});
+for (const namespace of ["brand", "icons"]) {
+  app.use(
+    `/${namespace}`,
+    express.static(path.join(publicDirectory, namespace), { index: false }),
+  );
+}
+
 // Serve only the application shell, never workspace files or the SQLite database.
 for (const asset of [
   "index.html",

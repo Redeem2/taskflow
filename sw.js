@@ -1,4 +1,4 @@
-const CACHE = "taskflow-crimson-v4";
+const CACHE = "taskflow-crimson-v5-brand";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,17 @@ const SHELL = [
   "./storage.mjs",
   "./motion.mjs",
   "./manifest.json",
+  "./favicon.svg",
+  "./brand/tf-crimson.svg",
+  "./brand/tf-bone.svg",
+  "./brand/tf-mono.svg",
+  "./icons/app-maskable.svg",
+  "./icons/favicon-16.png",
+  "./icons/favicon-32.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
   "./textures/grain.png",
   "./icons/house.svg",
   "./icons/list-todo.svg",

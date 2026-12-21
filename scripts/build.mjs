@@ -30,5 +30,5 @@ await Promise.all([
     "textures",
   ].map((file) => cp(file, `dist/${file}`, { recursive: true })),
 ]);
-await cp("public", "dist", { recursive: true });
+await cp("public", "dist/public", { recursive: true });
 console.log("Built Taskflow browser assets in dist/");

@@ -33,7 +33,7 @@ A local reference comparison and 16/24/32/64px raster proof is saved to `artifac
 
 The sidebar links the crimson SVG to Home, the header breadcrumb links the bone SVG to Home, and the mobile Home item uses the monochrome SVG as an alpha mask (muted when inactive, crimson when active). There are still exactly four mobile destinations. Logo images reserve their dimensions to avoid loading shifts; the compact header link has a 24×24px click/focus target.
 
-Source assets in `public/` are served at root URLs and merged into `dist/` by the build. The service worker includes all logo variants, favicon/touch assets and manifest icons in its versioned static cache; local storage keys, the SQLite data model and API behavior are unchanged.
+Source assets stay in `public/`, and the build preserves them in `dist/public/`. HTML, CSS, manifest and service-worker URLs use those same relative `public/...` paths, including when the app is served beneath a folder prefix. The Node server keeps the earlier root aliases for existing clients, but the UI no longer depends on them. The service worker includes all logo variants, favicon/touch assets and manifest icons in its versioned static cache; local storage keys, the SQLite data model and API behavior are unchanged.
 
 The asset generator and reference proof were reviewed at device scale 1. The favicon uses a six-unit optical stroke before its scale transform; the larger transparent master paths remain unchanged. Raster inspection puts the maskable mark's farthest colored pixel about 202.1px from center, inside its 204.8px safe radius.
 
@@ -52,3 +52,9 @@ Browser verification also checks SVG structure and MIME types, PNG signatures/di
 | Offline reload, reconnect and branded asset cache         | Pass; isolated test database                             |
 
 ![Reference comparison and actual-size TF variants](../artifacts/brand/asset-proof.png)
+
+## Asset-path regression
+
+The initial integration depended on Node aliases such as `/brand/`, although the source files were in `public/brand/`. A plain static preview therefore returned 404 for both header images and the Home mask. The source and production layouts now retain the same physical `public/...` paths. Regression checks serve both directories under `/preview/taskflow/` with a file-only HTTP server, then verify actual image decoding, the fetched Home mask's SVG response, favicons and manifest resources. The service-worker cache version is updated to replace stale asset URLs without modifying saved application data.
+
+The path fix passes lint, strict typecheck and build, plus 8 desktop/mobile asset and static-preview checks and 2 offline reload/reconnect checks.

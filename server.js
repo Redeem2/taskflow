@@ -220,10 +220,10 @@ app.put("/api/state", (req, res) => {
   }
 });
 
-// Source public assets and the flattened production build share browser URLs.
-const publicDirectory = process.env.STATIC_DIR
-  ? staticDirectory
-  : path.join(__dirname, "public");
+// Keep asset URLs identical to the source and build directory layouts.
+const publicDirectory = path.join(staticDirectory, "public");
+app.use("/public", express.static(publicDirectory, { index: false }));
+// Keep the previous server aliases available for existing clients.
 app.get("/favicon.svg", (_req, res) => {
   res.set("Cache-Control", "no-cache");
   res.sendFile(path.join(publicDirectory, "favicon.svg"));

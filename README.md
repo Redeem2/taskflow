@@ -40,7 +40,7 @@ npm run build
 STATIC_DIR=dist npm start
 ```
 
-The browser build is written to ignored `dist/`; `public/` assets are copied to its root. The source server and production build expose the same `/brand/`, `/icons/` and `/favicon.svg` URLs. SVG favicon, 16/32px PNG fallbacks, an Apple touch icon, and 192/512px plus maskable PWA icons share the TF geometry. Install the PWA using the browser's Add to Home Screen / Install menu on a supported browser and a secure origin. Notification permissions are managed in Settings; task reminder selections are stored as metadata.
+The browser build is written to ignored `dist/`; `public/` is preserved as `dist/public/`. Brand URLs use the matching `public/brand/`, `public/icons/` and `public/favicon.svg` paths, so the source tree and build work with the Node server or an ordinary static preview, including under a folder prefix. SVG favicon, 16/32px PNG fallbacks, an Apple touch icon, and 192/512px plus maskable PWA icons share the TF geometry. Install the PWA using the browser's Add to Home Screen / Install menu on a supported browser and a secure origin. Notification permissions are managed in Settings; task reminder selections are stored as metadata.
 
 ## Verification
 

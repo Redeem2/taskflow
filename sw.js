@@ -1,4 +1,4 @@
-const CACHE = "taskflow-crimson-v5-brand";
+const CACHE = "taskflow-crimson-v6-asset-paths";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,17 +8,17 @@ const SHELL = [
   "./storage.mjs",
   "./motion.mjs",
   "./manifest.json",
-  "./favicon.svg",
-  "./brand/tf-crimson.svg",
-  "./brand/tf-bone.svg",
-  "./brand/tf-mono.svg",
-  "./icons/app-maskable.svg",
-  "./icons/favicon-16.png",
-  "./icons/favicon-32.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
+  "./public/favicon.svg",
+  "./public/brand/tf-crimson.svg",
+  "./public/brand/tf-bone.svg",
+  "./public/brand/tf-mono.svg",
+  "./public/icons/app-maskable.svg",
+  "./public/icons/favicon-16.png",
+  "./public/icons/favicon-32.png",
+  "./public/icons/apple-touch-icon.png",
+  "./public/icons/icon-192.png",
+  "./public/icons/icon-512.png",
+  "./public/icons/icon-maskable-512.png",
   "./textures/grain.png",
   "./icons/house.svg",
   "./icons/list-todo.svg",
@@ -35,7 +35,7 @@ const SHELL = [
   "./icons/timer.svg",
   "./icons/calendar-days.svg",
   "./icons/activity.svg",
-  "./icons/app.svg",
+  "./public/icons/app.svg",
 ];
 const shellPaths = new Set(
   SHELL.map((asset) => new URL(asset, self.location.href).pathname),

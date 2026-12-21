@@ -2192,7 +2192,7 @@ dialog[data-dialog-phase="closing"]::backdrop {
   height: 20px;
   flex-shrink: 0;
   background: currentColor;
-  mask: url("brand/tf-mono.svg") center / contain no-repeat;
+  mask: url("public/brand/tf-mono.svg") center / contain no-repeat;
 }
 .bottom-nav .active .nav-brand {
   color: var(--accent-red);

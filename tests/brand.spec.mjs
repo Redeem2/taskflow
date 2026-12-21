@@ -8,13 +8,13 @@ test("brand vectors, favicon and installer assets are served with valid metadata
   await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
   await expect(
     page.locator('link[rel="icon"][type="image/svg+xml"]'),
-  ).toHaveAttribute("href", "favicon.svg");
+  ).toHaveAttribute("href", "public/favicon.svg");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     "sizes",
     "180x180",
   );
   for (const variant of ["crimson", "bone", "mono"]) {
-    const response = await request.get(`/brand/tf-${variant}.svg`);
+    const response = await request.get(`/public/brand/tf-${variant}.svg`);
     expect(response.ok()).toBe(true);
     expect(response.headers()["content-type"]).toContain("image/svg+xml");
     const source = await response.text();
@@ -25,7 +25,7 @@ test("brand vectors, favicon and installer assets are served with valid metadata
       /<(image|filter|foreignObject|script|linearGradient|radialGradient)\b/,
     );
   }
-  const favicon = await request.get("/favicon.svg");
+  const favicon = await request.get("/public/favicon.svg");
   expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
   expect(await favicon.text()).toContain('viewBox="0 0 64 64"');
   for (const [file, size] of [
@@ -36,7 +36,7 @@ test("brand vectors, favicon and installer assets are served with valid metadata
     ["icon-512.png", 512],
     ["icon-maskable-512.png", 512],
   ]) {
-    const response = await request.get(`/icons/${file}`);
+    const response = await request.get(`/public/icons/${file}`);
     expect(response.headers()["content-type"]).toContain("image/png");
     const png = await response.body();
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
@@ -70,7 +70,7 @@ test("shell branding preserves route labels and renders clean small-size variant
     await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
     await expect(page.locator("#pageTitle")).toHaveText(title);
     const logo = page.locator(".header-mark img");
-    await expect(logo).toHaveAttribute("src", "brand/tf-bone.svg");
+    await expect(logo).toHaveAttribute("src", "public/brand/tf-bone.svg");
     await expect(logo).toHaveAttribute("alt", "");
     await expect(logo).toHaveAttribute("aria-hidden", "true");
     await expect(page.locator(".header-mark")).toHaveAccessibleName(
@@ -92,13 +92,13 @@ test("shell branding preserves route labels and renders clean small-size variant
   expect(target.height).toBeGreaterThanOrEqual(24);
   await expect(page.locator(".brand-image")).toHaveAttribute(
     "src",
-    "brand/tf-crimson.svg",
+    "public/brand/tf-crimson.svg",
   );
   expect(
     await page
       .locator(".nav-brand")
       .evaluate((element) => getComputedStyle(element).maskImage),
-  ).toContain("brand/tf-mono.svg");
+  ).toContain("public/brand/tf-mono.svg");
   if (testInfo.project.name === "mobile") {
     await expect(page.locator(".bottom-nav a")).toHaveCount(4);
     await expect(page.locator(".nav-brand")).toBeVisible();
@@ -114,7 +114,7 @@ test("shell branding preserves route labels and renders clean small-size variant
   }
   expect(errors).toEqual([]);
   await page.setContent(
-    `<body style="margin:0;padding:24px;background:#090809;color:#f5f2f2;font:14px system-ui"><h1 style="font-size:20px">TF / 16 · 24 · 32px</h1>${["crimson", "bone", "mono"].map((name) => `<div style="display:flex;align-items:center;gap:24px;height:80px"><span style="width:60px">${name}</span>${[16, 24, 32].map((size) => `<img alt="${name} ${size}px TF mark" src="/brand/tf-${name}.svg" width="${size}" height="${size}">`).join("")}</div>`).join("")}</body>`,
+    `<body style="margin:0;padding:24px;background:#090809;color:#f5f2f2;font:14px system-ui"><h1 style="font-size:20px">TF / 16 · 24 · 32px</h1>${["crimson", "bone", "mono"].map((name) => `<div style="display:flex;align-items:center;gap:24px;height:80px"><span style="width:60px">${name}</span>${[16, 24, 32].map((size) => `<img alt="${name} ${size}px TF mark" src="/public/brand/tf-${name}.svg" width="${size}" height="${size}">`).join("")}</div>`).join("")}</body>`,
   );
   await page.waitForFunction(() =>
     Array.from(document.images).every(

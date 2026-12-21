@@ -1,4 +1,4 @@
-const CACHE = "taskflow-platform-v7";
+const CACHE = "taskflow-platform-v8-flame";
 const SHELL = [
   "./",
   "./index.html",

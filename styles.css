@@ -2508,7 +2508,7 @@ input[type="checkbox"] {
 }
 
 .icon-flame {
-  mask-image: url("icons/flame.svg");
+  --icon: url("icons/flame.svg");
 }
 .streak-indicator {
   display: flex;

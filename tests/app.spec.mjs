@@ -563,6 +563,14 @@ test("metric transitions preserve final accessible values and retained chart bar
   page,
 }) => {
   await load(page);
+  const typography = await page
+    .locator("#workoutBig")
+    .evaluate((element) => ({
+      display: getComputedStyle(element).fontSize,
+      number: getComputedStyle(element.querySelector(".counter-number"))
+        .fontSize,
+    }));
+  expect(typography.number).toBe(typography.display);
   await page
     .locator(".bar")
     .first()

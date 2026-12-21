@@ -2136,3 +2136,10 @@ dialog[data-dialog-phase="closing"]::backdrop {
     transition: none !important;
   }
 }
+
+/* Counter wrappers inherit display typography, including the large Train KPI. */
+.counter > .counter-number,
+.counter > .counter-previous {
+  font: inherit;
+  color: inherit;
+}

@@ -9,6 +9,8 @@ const SHELL = [
   "./motion.mjs",
   "./client/platform.mjs",
   "./client/platform-ui.mjs",
+  "./client/calendar.mjs",
+  "./client/calendar-ui.mjs",
   "./manifest.json",
   "./public/favicon.svg",
   "./public/brand/tf-crimson.svg",

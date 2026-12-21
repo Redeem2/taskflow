@@ -1,3 +1,4 @@
+import { mountCalendar } from "./client/calendar-ui.mjs";
 import { mountPlatform } from "./client/platform-ui.mjs";
 import { createMotion } from "./motion.mjs";
 import { createStore } from "./storage.mjs";
@@ -28,7 +29,7 @@ const store = createStore((message) => {
 let data = store.cached;
 /** @type {number | null | undefined} */
 let selectedNoteId;
-/** @type {Map<number | null | undefined, {title:string,body:string}>} */
+/** @type {Map<number | null | undefined, {title:string,body:string,calendarDate?:string,pinned?:boolean}>} */
 const noteDrafts = new Map();
 let currentRange = "today";
 /** @type {number | null} */
@@ -96,6 +97,36 @@ const platform = mountPlatform({
     loadMotivation();
     loadNote();
     render();
+  },
+});
+
+const calendar = mountCalendar({
+  getState: () => data,
+  save: () => persistAndRender(),
+  open: (kind, id) => {
+    if (kind === "tasks")
+      openTaskModal(data.tasks.find((item) => item.id === id));
+    else if (kind === "workouts")
+      openWorkoutModal(data.workouts.find((item) => item.id === id));
+    else {
+      selectedNoteId = id;
+      loadNote();
+      render();
+      location.hash = "/notes";
+    }
+  },
+  create: (kind, date) => {
+    if (kind === "tasks") openTaskModal(null, date);
+    else if (kind === "workouts") openWorkoutModal(null, date);
+    else {
+      selectedNoteId = null;
+      loadNote();
+      field("#noteCalendarDate").value = date;
+      rememberDraft();
+      render();
+      location.hash = "/notes";
+      field("#noteTitle").focus();
+    }
   },
 });
 
@@ -227,6 +258,7 @@ function render() {
   $("#reminderToggle").setAttribute("aria-checked", String(data.reminders));
   bindDynamic();
   refreshMetrics();
+  calendar.refresh();
   platform.refresh();
   motion.refresh();
   restoreFocus();
@@ -357,6 +389,7 @@ const routes = {
   tasks: "tasks",
   train: "workouts",
   notes: "notes",
+  calendar: "calendar",
   settings: "settings",
 };
 function showRoute(focus = true) {
@@ -428,14 +461,14 @@ sidebarToggle.onclick = () => {
   }
 };
 showRoute(false);
-/** @param {import('./domain.mjs').Task | null} [task] */
-function openTaskModal(task = null) {
+/** @param {import('./domain.mjs').Task | null} [task] @param {string} [date] */
+function openTaskModal(task = null, date = iso(new Date())) {
   editingTaskId = task?.id || null;
   $("#taskModal h3").textContent = task ? "Edit task" : "Add a task";
   $("#taskModal .muted").textContent = task ? "EDIT ENTRY" : "NEW ENTRY";
   $("#taskForm .full").textContent = task ? "Save changes" : "Create task";
   field("#taskName").value = task?.title || "";
-  field("#taskDate").value = task?.date || iso(today);
+  field("#taskDate").value = task?.date || date;
   field("#taskPriority").value = task?.priority || "medium";
   field("#taskReminder").value = task?.reminder || "none";
   field("#taskRepeat").value = task?.repeat || "none";
@@ -443,8 +476,8 @@ function openTaskModal(task = null) {
   openDialog("#taskModal");
 }
 $("#quickAddBtn").onclick = $("#addTaskBtn").onclick = () => openTaskModal();
-/** @param {import('./domain.mjs').Workout | null} [workout] */
-function openWorkoutModal(workout = null) {
+/** @param {import('./domain.mjs').Workout | null} [workout] @param {string} [date] */
+function openWorkoutModal(workout = null, date = iso(new Date())) {
   editingWorkoutId = workout?.id || null;
   $("#workoutModal h3").textContent = workout
     ? "Edit workout"
@@ -456,7 +489,7 @@ function openWorkoutModal(workout = null) {
     ? "Save changes"
     : "Save workout";
   field("#workoutName").value = workout?.name || "";
-  field("#workoutDate").value = workout?.date || iso(today);
+  field("#workoutDate").value = workout?.date || date;
   field("#workoutType").value = workout?.type || "Strength";
   field("#workoutDuration").value = String(workout?.duration || 45);
   /** @type {HTMLInputElement} */ (field("#workoutName")).setCustomValidity("");
@@ -616,6 +649,10 @@ function loadNote() {
   const draft = noteDrafts.get(selectedNoteId);
   field("#noteTitle").value = draft?.title ?? note?.title ?? "";
   field("#noteBody").value = draft?.body ?? note?.body ?? "";
+  field("#noteCalendarDate").value =
+    draft?.calendarDate ?? note?.calendarDate ?? "";
+  /** @type {HTMLInputElement} */ (field("#notePinned")).checked =
+    draft?.pinned ?? note?.pinned ?? false;
   $("#noteStatus").textContent = draft
     ? "Unsaved changes"
     : note
@@ -626,11 +663,15 @@ function rememberDraft() {
   noteDrafts.set(selectedNoteId, {
     title: field("#noteTitle").value,
     body: field("#noteBody").value,
+    calendarDate: field("#noteCalendarDate").value,
+    pinned: /** @type {HTMLInputElement} */ (field("#notePinned")).checked,
   });
   $("#noteStatus").textContent = "Unsaved changes";
 }
 field("#noteTitle").oninput = rememberDraft;
 field("#noteBody").oninput = rememberDraft;
+field("#noteCalendarDate").onchange = rememberDraft;
+field("#notePinned").onchange = rememberDraft;
 loadNote();
 $("#saveNoteBtn").onclick = async () => {
   const original = selectedNoteId;
@@ -642,7 +683,9 @@ $("#saveNoteBtn").onclick = async () => {
   }
   note.title = field("#noteTitle").value.trim() || "Untitled note";
   note.body = field("#noteBody").value;
-  note.date = iso(today);
+  note.date = iso(new Date());
+  note.calendarDate = field("#noteCalendarDate").value;
+  note.pinned = /** @type {HTMLInputElement} */ (field("#notePinned")).checked;
   noteDrafts.delete(original);
   const id = selectedNoteId;
   const title = note.title;

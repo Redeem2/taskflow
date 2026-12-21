@@ -107,6 +107,15 @@
               ><span class="icon icon-notes" aria-hidden="true"></span
               ><span class="nav-label">Notes</span></a
             >
+            <a
+              class="nav-item"
+              data-view="calendar"
+              data-nav
+              href="#/calendar"
+              aria-label="Calendar"
+              ><span class="icon icon-calendar" aria-hidden="true"></span
+              ><span class="nav-label">Calendar</span></a
+            >
           </nav>
           <div class="motivation-card">
             <div class="motivation-head">
@@ -480,6 +489,16 @@
                 id="noteBody"
                 placeholder="A thought, a plan, or a few lines about today…"
               ></textarea>
+              <div class="note-scheduling">
+                <label class="platform-field"
+                  >Calendar date<input
+                    id="noteCalendarDate"
+                    type="date" /></label
+                ><label class="inline-check"
+                  ><input id="notePinned" type="checkbox" /> Pin to
+                  calendar</label
+                >
+              </div>
               <div class="editor-foot">
                 <span class="muted" id="noteStatus" role="status"
                   >Write a note, then save.</span
@@ -488,6 +507,12 @@
             </article>
           </div>
         </section>
+
+        <section
+          class="view"
+          id="calendarView"
+          aria-label="Calendar workspace"
+        ></section>
 
         <section class="view" id="settingsView">
           <div class="section-head">
@@ -561,6 +586,10 @@
       ><a data-view="notes" data-nav href="#/notes"
         ><span class="icon icon-notes" aria-hidden="true"></span
         ><span>Notes</span></a
+      >
+      <a data-view="calendar" data-nav href="#/calendar"
+        ><span class="icon icon-calendar" aria-hidden="true"></span
+        ><span>Calendar</span></a
       >
     </nav>
 

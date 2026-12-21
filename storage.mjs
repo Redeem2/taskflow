@@ -13,6 +13,7 @@ export function httpAdapter(base = "/api/workspaces", accountId = "local") {
     async read(/** @type {string} */ id) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
         cache: "no-store",
+        signal: AbortSignal.timeout(8000),
         headers: { "X-Taskflow-Account": accountId },
       });
       if (!response.ok) throw new Error("Workspace unavailable");
@@ -25,6 +26,7 @@ export function httpAdapter(base = "/api/workspaces", accountId = "local") {
     ) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
         method: "PUT",
+        signal: AbortSignal.timeout(10000),
         headers: {
           "Content-Type": "application/json",
           "X-Taskflow-Account": accountId,
@@ -281,9 +283,15 @@ export function createStore(notify, options = {}) {
         delete workspace.base;
         delete workspace.conflict;
       }
+      const previous = archive;
       archive = next;
       epoch++;
-      checkpoint();
+      if (!checkpoint()) {
+        archive = previous;
+        throw new Error(
+          "Restore could not be saved. The previous workspace is still active.",
+        );
+      }
       return current().state;
     },
     resolve(/** @type {'local'|'remote'} */ choice) {

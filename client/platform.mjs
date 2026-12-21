@@ -20,6 +20,17 @@ export function validDate(value) {
     new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value
   );
 }
+/** @param {unknown} value */
+export function validTimestamp(value) {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+      value,
+    ) &&
+    validDate(value.slice(0, 10)) &&
+    !Number.isNaN(Date.parse(value))
+  );
+}
 /** @param {any} value @returns {import('../domain.mjs').State} */
 export function validateState(value) {
   if (!value || typeof value !== "object")
@@ -87,10 +98,7 @@ export function validateState(value) {
         }
       }
       for (const key of ["completedAt", "updatedAt"])
-        if (
-          item[key] !== undefined &&
-          (typeof item[key] !== "string" || Number.isNaN(Date.parse(item[key])))
-        )
+        if (item[key] !== undefined && !validTimestamp(item[key]))
           throw new Error(`Invalid ${key}`);
     }
   }
@@ -103,12 +111,13 @@ export function validateState(value) {
           typeof log.id !== "string" ||
           log.kind !== "notes" ||
           !Number.isSafeInteger(log.entityId) ||
-          typeof log.occurredAt !== "string" ||
-          Number.isNaN(Date.parse(log.occurredAt)),
+          (!validDate(log.occurredAt) && !validTimestamp(log.occurredAt)),
       ))
   )
     throw new Error("Invalid activity log");
   if (value.preferences) {
+    if (typeof value.preferences.timezone !== "string")
+      throw new Error("Invalid timezone");
     try {
       new Intl.DateTimeFormat("en", {
         timeZone: value.preferences.timezone,

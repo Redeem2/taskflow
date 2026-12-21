@@ -1276,3 +1276,219 @@ label {
     scroll-behavior: auto !important;
   }
 }
+
+/* Responsive workspace shell */
+.icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-home {
+  --icon: url("icons/house.svg");
+}
+.icon-tasks {
+  --icon: url("icons/list-todo.svg");
+}
+.icon-train {
+  --icon: url("icons/dumbbell.svg");
+}
+.icon-notes {
+  --icon: url("icons/notebook-pen.svg");
+}
+.icon-panel {
+  --icon: url("icons/panel-left-close.svg");
+}
+.icon-settings {
+  --icon: url("icons/settings.svg");
+}
+.icon-bell {
+  --icon: url("icons/bell.svg");
+}
+.icon-plus {
+  --icon: url("icons/plus.svg");
+}
+.icon-arrow {
+  --icon: url("icons/arrow-right.svg");
+}
+.icon-check {
+  --icon: url("icons/check.svg");
+}
+.icon-complete {
+  --icon: url("icons/circle-check.svg");
+}
+.icon-timer {
+  --icon: url("icons/timer.svg");
+}
+.icon-calendar {
+  --icon: url("icons/calendar-days.svg");
+}
+.icon-activity {
+  --icon: url("icons/activity.svg");
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.brand {
+  padding-inline: 8px 0;
+  gap: 9px;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  background: var(--accent-red);
+  color: white;
+}
+.brand-mark .icon {
+  width: 17px;
+  height: 17px;
+}
+.brand-period {
+  color: var(--text-accent);
+}
+.brand-row .icon-btn {
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+}
+.brand-row .icon-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 28px 14px 16px;
+  gap: 36px;
+}
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.workspace-label {
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 0 12px;
+  margin-bottom: 16px;
+  white-space: nowrap;
+}
+.motivation-card {
+  margin-top: 32px;
+}
+.motivation-head label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.profile-card {
+  border-bottom: 0;
+  padding: 18px 10px 4px;
+}
+.top-actions time {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-right: 10px;
+}
+.shell-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  padding-top: 22px;
+  margin-top: 32px;
+  border-top: 1px solid var(--border-subtle);
+}
+.shell-foot span span {
+  margin-inline: 8px;
+  color: var(--border-strong);
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--accent-red);
+  color: white;
+  border-radius: 6px;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+.rail .sidebar {
+  width: 80px;
+  padding-inline: 12px;
+}
+.rail .brand-row {
+  flex-direction: column;
+  gap: 20px;
+}
+.rail .brand {
+  padding: 0;
+}
+.rail .brand-name,
+.rail .workspace-label,
+.rail .nav-label,
+.rail .nav-item b,
+.rail .motivation-card,
+.rail .profile-card,
+.rail .offline-note {
+  display: none;
+}
+.rail .nav-item {
+  justify-content: center;
+  padding: 12px;
+}
+.rail .sidebar .nav-item .icon {
+  width: 20px;
+  height: 20px;
+}
+.rail .icon-panel {
+  --icon: url("icons/panel-left-open.svg");
+}
+.rail .sidebar-content {
+  width: 100%;
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .task-layout,
+  .workout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top-actions time {
+    display: none;
+  }
+  .notes-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notes-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .sidebar {
+    display: none;
+  }
+  .top-actions time {
+    display: none;
+  }
+  .bottom-nav .icon {
+    width: 20px;
+    height: 20px;
+  }
+}

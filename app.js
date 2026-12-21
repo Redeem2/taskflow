@@ -23,9 +23,41 @@ function taskHTML(t){return `<div class="task-row"><button class="check ${t.done
 function filteredTasks(){const f=$('#taskFilter')?.value||'all';const start=new Date(iso(today)+'T00:00:00');const limits={today:0,week:6,month:30,year:365};const end=new Date(start);end.setDate(end.getDate()+(limits[currentRange]??0));return data.tasks.filter(t=>{const d=new Date(t.date+'T12:00:00');return (currentRange==='today'?t.date===iso(today):d>=start&&d<=end)&&(f==='all'||t.priority===f)}).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.done)-Number(b.done))}
 function bindDynamic(){$$('[data-toggle]').forEach(b=>b.onclick=async()=>{if(serverReady){const response=await fetch(`/api/tasks/${b.dataset.toggle}/toggle`,{method:'POST'});data=await response.json();render()}else{const t=data.tasks.find(x=>x.id==b.dataset.toggle);t.done=!t.done;render()}});$$('[data-delete-task]').forEach(b=>b.onclick=()=>{data.tasks=data.tasks.filter(x=>x.id!=b.dataset.deleteTask);render()});$$('[data-edit-task]').forEach(b=>b.onclick=()=>openTaskModal(data.tasks.find(x=>x.id==b.dataset.editTask)));$$('[data-edit-workout]').forEach(b=>b.onclick=()=>openWorkoutModal(data.workouts.find(x=>x.id==b.dataset.editWorkout)));$$('[data-delete-workout]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this workout entry?'))return;if(serverReady){const response=await fetch(`/api/workouts/${b.dataset.deleteWorkout}`,{method:'DELETE'});data=await response.json();render()}else{data.workouts=data.workouts.filter(x=>x.id!=b.dataset.deleteWorkout);render()}});$$('[data-note]').forEach(n=>n.onclick=()=>{selectedNoteId=+n.dataset.note;loadNote();render()})}
 function openDialog(id){$(id).showModal()}; function closeDialogs(){$$('dialog').forEach(d=>d.close())}
-$$('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;$$('.view').forEach(x=>x.classList.remove('active'));$(`#${v}View`).classList.add('active');$$('.nav-item,.bottom-nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('#pageTitle').textContent=v==='overview'?'Your day, in focus.':v[0].toUpperCase()+v.slice(1);window.scrollTo(0,0)});
+const routes = {home:'overview',tasks:'tasks',train:'workouts',notes:'notes',settings:'settings'};
+function showRoute(focus = true) {
+  const route = location.hash.replace('#/', '') || 'home';
+  const view = routes[route] || 'overview';
+  const label = view === 'overview' ? 'Home' : view === 'workouts' ? 'Train' : view[0].toUpperCase() + view.slice(1);
+  $$('.view').forEach(element => { element.classList.toggle('active', element.id === `${view}View`); });
+  $$('[data-nav]').forEach(element => {
+    const active = element.dataset.view === view;
+    element.classList.toggle('active', active);
+    if (active) element.setAttribute('aria-current', 'page'); else element.removeAttribute('aria-current');
+  });
+  $('#pageTitle').textContent = view === 'overview' ? 'Your day, in focus.' : label;
+  $('#workspaceLabel').textContent = `WORKSPACE / ${label.toUpperCase()}`;
+  document.title = `${label} · Taskflow`;
+  if (focus) $('#pageTitle').focus({preventScroll:true});
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => showRoute());
+$$('button[data-view]').forEach(button => { button.onclick = () => { location.hash = `/${Object.keys(routes).find(key => routes[key] === button.dataset.view) || 'home'}`; }; });
+const shell = $('.app-shell');
+const sidebarToggle = $('#sidebarToggle');
+function setSidebar(collapsed) {
+  shell.classList.toggle('rail', collapsed);
+  sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  sidebarToggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+}
+setSidebar(localStorage.getItem('taskflow-sidebar') === 'collapsed');
+sidebarToggle.onclick = () => {
+  const collapsed = !shell.classList.contains('rail');
+  setSidebar(collapsed);
+  localStorage.setItem('taskflow-sidebar', collapsed ? 'collapsed' : 'expanded');
+};
+showRoute(false);
 const repeatField=document.createElement('label');repeatField.innerHTML='Repeat<select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>';$('#taskForm').insertBefore(repeatField,$('#taskForm .full')); function openTaskModal(task=null){editingTaskId=task?.id||null;$('#taskModal h3').textContent=task?'Edit task':'Add a task';$('#taskModal .muted').textContent=task?'EDIT ENTRY':'NEW ENTRY';$('#taskForm .full').textContent=task?'Save changes':'Create task';$('#taskName').value=task?.title||'';$('#taskDate').value=task?.date||iso(today);$('#taskPriority').value=task?.priority||'medium';$('#taskReminder').value=task?.reminder||'none';$('#taskRepeat').value=task?.repeat||'none';openDialog('#taskModal')}
-$('#quickAddBtn').onclick=$('#addTaskBtn').onclick=()=>openTaskModal(); $('#mobileAdd').onclick=()=>openTaskModal(); function openWorkoutModal(workout=null){editingWorkoutId=workout?.id||null;$('#workoutModal h3').textContent=workout?'Edit workout':'Log a workout';$('#workoutModal .muted').textContent=workout?'EDIT SESSION':'TRAINING LOG';$('#workoutForm .full').textContent=workout?'Save changes':'Save workout';$('#workoutName').value=workout?.name||'';$('#workoutDate').value=workout?.date||iso(today);$('#workoutType').value=workout?.type||'Strength';$('#workoutDuration').value=workout?.duration||45;openDialog('#workoutModal')} $('#addWorkoutBtn').onclick=()=>openWorkoutModal();
+$('#quickAddBtn').onclick=$('#addTaskBtn').onclick=()=>openTaskModal(); function openWorkoutModal(workout=null){editingWorkoutId=workout?.id||null;$('#workoutModal h3').textContent=workout?'Edit workout':'Log a workout';$('#workoutModal .muted').textContent=workout?'EDIT SESSION':'TRAINING LOG';$('#workoutForm .full').textContent=workout?'Save changes':'Save workout';$('#workoutName').value=workout?.name||'';$('#workoutDate').value=workout?.date||iso(today);$('#workoutType').value=workout?.type||'Strength';$('#workoutDuration').value=workout?.duration||45;openDialog('#workoutModal')} $('#addWorkoutBtn').onclick=()=>openWorkoutModal();
 $$('[data-close]').forEach(b=>b.onclick=closeDialogs); $('#taskForm').onsubmit=e=>{e.preventDefault();const task={id:editingTaskId||Date.now(),title:$('#taskName').value,date:$('#taskDate').value,priority:$('#taskPriority').value,done:false,reminder:$('#taskReminder').value,repeat:$('#taskRepeat').value};if(editingTaskId){const existing=data.tasks.find(t=>t.id===editingTaskId);Object.assign(existing,task,{done:existing.done})}else data.tasks.push(task);editingTaskId=null;$('#taskForm').reset();closeDialogs();render()}; $('#workoutForm').onsubmit=async e=>{e.preventDefault();const workout={name:$('#workoutName').value.trim(),type:$('#workoutType').value,duration:+$('#workoutDuration').value,date:$('#workoutDate').value};if(serverReady&&editingWorkoutId){const response=await fetch(`/api/workouts/${editingWorkoutId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(workout)});data=await response.json()}else{data.workouts.unshift({id:editingWorkoutId||Date.now(),...workout})}editingWorkoutId=null;$('#workoutForm').reset();closeDialogs();render()};
 $('#taskFilter').onchange=render; $$('.segmented button').forEach(b=>b.onclick=()=>{$$('.segmented button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');currentRange=b.dataset.range;render()});
 function refreshMetrics(){fetch('/api/metrics').then(r=>r.json()).then(metrics=>{ $('#completionStat').textContent=metrics.completionRate+'%';$('#focusStat').textContent=metrics.workoutMinutes+'m';$('#focusStat').nextElementSibling.textContent='Workout minutes';$('#workoutStat').textContent=metrics.workouts; const byDate=new Map(metrics.days.map(day=>[day.date,day]));const bars=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=iso(d);const day=byDate.get(key);bars.push(day?.total?Math.round((day.completed||0)/day.total*100):0)}$('#weeklyChart').innerHTML=bars.map((n,i)=>`<i class="bar ${i===6?'current':''}" style="height:${Math.max(n,3)}%" title="${n}%"></i>`).join('')})}

@@ -1,59 +1,468 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0a0b" />
-  <meta name="description" content="Taskflow — personal tasks, workouts, notes, and momentum." />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
-  <title>Taskflow</title>
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">✦</span><span>taskflow</span></div>
-      <div class="profile-card"><div class="avatar">RR</div><div><strong>Good morning, Red</strong><small>Keep your momentum</small></div></div>
-      <nav class="nav-list" aria-label="Primary navigation">
-        <button class="nav-item active" data-view="overview"><span>◈</span> Overview</button>
-        <button class="nav-item" data-view="tasks"><span>✓</span> Tasks <b id="taskBadge">5</b></button>
-        <button class="nav-item" data-view="workouts"><span>⌁</span> Workouts</button>
-        <button class="nav-item" data-view="notes"><span>▤</span> Notes</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0a0b" />
+    <meta
+      name="description"
+      content="Taskflow — personal tasks, workouts, notes, and momentum."
+    />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Taskflow</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <aside class="sidebar" aria-label="Workspace sidebar">
+        <div class="brand-row">
+          <a class="brand" href="#/home" aria-label="Taskflow home"
+            ><span class="brand-mark"
+              ><span class="icon icon-check" aria-hidden="true"></span></span
+            ><span class="brand-name"
+              >taskflow<span class="brand-period">.</span></span
+            ></a
+          ><button
+            class="icon-btn"
+            id="sidebarToggle"
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            aria-controls="sidebarContent"
+          >
+            <span class="icon icon-panel" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sidebar-content" id="sidebarContent">
+          <div class="workspace-label">PERSONAL WORKSPACE</div>
+          <nav class="nav-list" aria-label="Primary navigation">
+            <a
+              class="nav-item active"
+              data-view="overview"
+              data-nav
+              href="#/home"
+              aria-label="Home"
+              aria-current="page"
+              ><span class="icon icon-home" aria-hidden="true"></span
+              ><span class="nav-label">Home</span></a
+            >
+            <a
+              class="nav-item"
+              data-view="tasks"
+              data-nav
+              href="#/tasks"
+              aria-label="Tasks"
+              ><span class="icon icon-tasks" aria-hidden="true"></span
+              ><span class="nav-label">Tasks</span
+              ><b id="taskBadge" aria-label="Open tasks">0</b></a
+            >
+            <a
+              class="nav-item"
+              data-view="workouts"
+              data-nav
+              href="#/train"
+              aria-label="Train"
+              ><span class="icon icon-train" aria-hidden="true"></span
+              ><span class="nav-label">Train</span></a
+            >
+            <a
+              class="nav-item"
+              data-view="notes"
+              data-nav
+              href="#/notes"
+              aria-label="Notes"
+              ><span class="icon icon-notes" aria-hidden="true"></span
+              ><span class="nav-label">Notes</span></a
+            >
+          </nav>
+          <div class="motivation-card">
+            <div class="motivation-head">
+              <label for="motivationText">DAILY INTENTION</label>
+            </div>
+            <textarea
+              id="motivationText"
+              placeholder="What deserves your attention today?"
+            ></textarea>
+            <div class="motivation-actions">
+              <button class="shuffle-btn" id="shuffleMotivation">
+                Try a prompt</button
+              ><button class="save-motivation" id="saveMotivation">Save</button>
+            </div>
+            <span class="motivation-status" id="motivationStatus" role="status"
+              >Write a line for today.</span
+            >
+          </div>
+          <div class="sidebar-bottom">
+            <a
+              class="nav-item"
+              data-view="settings"
+              data-nav
+              href="#/settings"
+              aria-label="Settings"
+              ><span class="icon icon-settings" aria-hidden="true"></span
+              ><span class="nav-label">Settings</span></a
+            >
+            <div class="offline-note">
+              <span class="status-dot" aria-hidden="true"></span
+              ><span id="storageStatus" role="status">Ready when you are</span>
+            </div>
+            <div class="profile-card">
+              <div class="avatar" aria-hidden="true">RR</div>
+              <div>
+                <strong>Red's workspace</strong
+                ><small>A little more intentional.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="workspaceLabel">WORKSPACE / HOME</p>
+            <h1 id="pageTitle" tabindex="-1">Your day, in focus.</h1>
+          </div>
+          <div class="top-actions">
+            <time id="dateLabel"></time
+            ><button
+              class="icon-btn"
+              id="notifyBtn"
+              aria-label="Enable browser reminders"
+              title="Enable browser reminders"
+            >
+              <span class="icon icon-bell" aria-hidden="true"></span></button
+            ><a
+              class="avatar small"
+              href="#/settings"
+              aria-label="Workspace settings"
+              >RR</a
+            >
+          </div>
+        </header>
+
+        <section class="view active" id="overviewView">
+          <div class="hero-row">
+            <div>
+              <p class="muted">MONDAY'S MOMENTUM</p>
+              <h2>Make room for what matters.</h2>
+            </div>
+            <button class="primary-btn" id="quickAddBtn">＋ Add task</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card accent">
+              <span class="stat-icon">✦</span>
+              <div>
+                <strong id="completionStat">0%</strong
+                ><small>Weekly completion</small>
+              </div>
+              <span class="trend">↗ 0%</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon purple">◷</span>
+              <div>
+                <strong id="focusStat">0h</strong><small>Focus time</small>
+              </div>
+              <span class="trend neutral">This week</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon orange">⌁</span>
+              <div>
+                <strong id="workoutStat">0</strong
+                ><small>Workouts logged</small>
+              </div>
+              <span class="trend">of 4 goal</span>
+            </article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="card progress-card">
+              <div class="card-head">
+                <div>
+                  <p class="muted">LAST 7 DAYS</p>
+                  <h3>Productivity pulse</h3>
+                </div>
+                <span class="pill success">Live from your tasks</span>
+              </div>
+              <div class="chart" id="weeklyChart"></div>
+              <div class="chart-labels">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+                ><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+            </article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="card timeline-card">
+              <div class="card-head">
+                <div>
+                  <p class="muted">UP NEXT</p>
+                  <h3>Today’s timeline</h3>
+                </div>
+                <button class="text-btn" data-view="tasks">View all →</button>
+              </div>
+              <div class="timeline" id="timelineList"></div>
+            </article>
+          </div>
+          <div class="dashboard-grid lower">
+            <article class="card task-card">
+              <div class="card-head">
+                <div>
+                  <p class="muted">OPEN TASKS</p>
+                  <h3>Keep moving</h3>
+                </div>
+                <button class="text-btn" data-view="tasks">Manage →</button>
+              </div>
+              <div id="overviewTasks"></div>
+            </article>
+            <article class="card workout-card">
+              <div class="card-head">
+                <div>
+                  <p class="muted">FITNESS</p>
+                  <h3>Training this week</h3>
+                </div>
+                <button class="text-btn" data-view="workouts">
+                  Log workout →
+                </button>
+              </div>
+              <div class="workout-summary">
+                <div class="ring"><span id="workoutRing">3/4</span></div>
+                <div>
+                  <strong>You're on a roll</strong>
+                  <p class="muted">One more session to hit your weekly goal.</p>
+                  <div class="mini-progress"><i style="width: 75%"></i></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="tasksView">
+          <div class="section-head">
+            <div>
+              <p class="muted">YOUR WORKSPACE</p>
+              <h2>Tasks</h2>
+            </div>
+            <button class="primary-btn" id="addTaskBtn">＋ New task</button>
+          </div>
+          <div class="view-toolbar">
+            <div class="segmented">
+              <button class="selected" data-range="today">Today</button
+              ><button data-range="week">Week</button
+              ><button data-range="month">Month</button
+              ><button data-range="year">Year</button>
+            </div>
+            <select id="taskFilter">
+              <option value="all">All priorities</option>
+              <option value="high">High priority</option>
+              <option value="medium">Medium priority</option>
+              <option value="low">Low priority</option>
+            </select>
+          </div>
+          <div class="task-layout">
+            <div class="card">
+              <div class="task-list" id="fullTaskList"></div>
+            </div>
+            <div class="card agenda-card">
+              <p class="muted">DEADLINE MAP</p>
+              <h3>This week</h3>
+              <div class="week-map" id="weekMap"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="workoutsView">
+          <div class="section-head">
+            <div>
+              <p class="muted">BUILD YOUR BASE</p>
+              <h2>Workouts</h2>
+            </div>
+            <button class="primary-btn" id="addWorkoutBtn">
+              ＋ Log workout
+            </button>
+          </div>
+          <div class="workout-grid">
+            <article class="card workout-hero">
+              <p class="muted">WEEKLY GOAL</p>
+              <div class="big-number">
+                <strong id="workoutBig">3</strong><span>/ 4 sessions</span>
+              </div>
+              <div class="goal-bar"><i id="goalBar"></i></div>
+              <p class="muted">You're 75% of the way there. Keep it up.</p>
+              <div class="workout-types">
+                <span>Strength <b>2</b></span
+                ><span>Cardio <b>1</b></span
+                ><span>Mobility <b>0</b></span>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <p class="muted">RECENT SESSIONS</p>
+                  <h3>Training log</h3>
+                </div>
+              </div>
+              <div id="workoutList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="notesView">
+          <div class="section-head">
+            <div>
+              <p class="muted">THINK IN WRITING</p>
+              <h2>Notes & logs</h2>
+            </div>
+            <button class="primary-btn" id="addNoteBtn">＋ New note</button>
+          </div>
+          <div class="notes-layout">
+            <div class="notes-list" id="notesList"></div>
+            <article class="card note-editor">
+              <input id="noteTitle" placeholder="Note title" /><textarea
+                id="noteBody"
+                placeholder="Start writing your thoughts, checklists, or progress log..."
+              ></textarea>
+              <div class="editor-foot">
+                <span class="muted">Auto-saved locally</span
+                ><button class="primary-btn" id="saveNoteBtn">Save note</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView">
+          <div class="section-head">
+            <div>
+              <p class="muted">MAKE IT YOURS</p>
+              <h2>Settings</h2>
+            </div>
+          </div>
+          <div class="card settings-card">
+            <div class="setting-row">
+              <div>
+                <strong>Browser reminders</strong>
+                <p class="muted">Get a nudge for tasks with a reminder set.</p>
+              </div>
+              <button class="toggle" id="reminderToggle"><i></i></button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Local-first storage</strong>
+                <p class="muted">
+                  Everything stays on this device in your browser.
+                </p>
+              </div>
+              <span class="pill success">Active</span>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Install Taskflow</strong>
+                <p class="muted">
+                  Add it to your phone home screen for quick access.
+                </p>
+              </div>
+              <button class="secondary-btn" id="installBtn">Install app</button>
+            </div>
+          </div>
+        </section>
+        <footer class="shell-foot">
+          <span
+            >Taskflow <span aria-hidden="true">/</span> Personal workspace</span
+          ><span>Work. Train. Reflect.</span>
+        </footer>
+      </main>
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <a
+          class="active"
+          data-view="overview"
+          data-nav
+          href="#/home"
+          aria-current="page"
+          ><span class="icon icon-home" aria-hidden="true"></span
+          ><span>Home</span></a
+        ><a data-view="tasks" data-nav href="#/tasks"
+          ><span class="icon icon-tasks" aria-hidden="true"></span
+          ><span>Tasks</span></a
+        ><a data-view="workouts" data-nav href="#/train"
+          ><span class="icon icon-train" aria-hidden="true"></span
+          ><span>Train</span></a
+        ><a data-view="notes" data-nav href="#/notes"
+          ><span class="icon icon-notes" aria-hidden="true"></span
+          ><span>Notes</span></a
+        >
       </nav>
-      <div class="motivation-card"><div class="motivation-head"><span class="motivation-spark">✦</span><div><p class="muted">DAILY SPARK</p><strong>Motivation & notes</strong></div></div><textarea id="motivationText" placeholder="Write a quote, intention, or note for today..."></textarea><div class="motivation-actions"><button class="shuffle-btn" id="shuffleMotivation">↻ Shuffle quote</button><button class="save-motivation" id="saveMotivation">Save</button></div><span class="motivation-status" id="motivationStatus">Saved to your database</span></div>
-      <div class="sidebar-bottom"><button class="nav-item" data-view="settings"><span>⚙</span> Settings</button><div class="offline-note"><span class="status-dot"></span> Saved locally</div></div>
-    </aside>
+    </div>
 
-    <main class="main-content">
-      <header class="topbar"><div><p class="eyebrow" id="dateLabel">MONDAY, DECEMBER 21, 2026</p><h1 id="pageTitle">Your day, in focus.</h1></div><div class="top-actions"><button class="icon-btn" id="notifyBtn" title="Enable reminders">♧</button><button class="avatar small">RR</button></div></header>
-
-      <section class="view active" id="overviewView">
-        <div class="hero-row"><div><p class="muted">MONDAY'S MOMENTUM</p><h2>Make room for what matters.</h2></div><button class="primary-btn" id="quickAddBtn">＋ Add task</button></div>
-        <div class="stats-grid">
-          <article class="stat-card accent"><span class="stat-icon">✦</span><div><strong id="completionStat">0%</strong><small>Weekly completion</small></div><span class="trend">↗ 0%</span></article>
-          <article class="stat-card"><span class="stat-icon purple">◷</span><div><strong id="focusStat">0h</strong><small>Focus time</small></div><span class="trend neutral">This week</span></article>
-          <article class="stat-card"><span class="stat-icon orange">⌁</span><div><strong id="workoutStat">0</strong><small>Workouts logged</small></div><span class="trend">of 4 goal</span></article>
+    <dialog id="taskModal">
+      <form method="dialog" id="taskForm" class="modal-form">
+        <div class="modal-head">
+          <div>
+            <p class="muted">NEW ENTRY</p>
+            <h3>Add a task</h3>
+          </div>
+          <button type="button" class="close-btn" data-close>×</button>
         </div>
-        <div class="dashboard-grid"><article class="card progress-card"><div class="card-head"><div><p class="muted">LAST 7 DAYS</p><h3>Productivity pulse</h3></div><span class="pill success">Live from your tasks</span></div><div class="chart" id="weeklyChart"></div><div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></article></div>
-        <div class="dashboard-grid">
-          <article class="card timeline-card"><div class="card-head"><div><p class="muted">UP NEXT</p><h3>Today’s timeline</h3></div><button class="text-btn" data-view="tasks">View all →</button></div><div class="timeline" id="timelineList"></div></article>
+        <label
+          >Task name<input
+            id="taskName"
+            required
+            placeholder="e.g. Review project brief"
+        /></label>
+        <div class="form-grid">
+          <label>Due date<input id="taskDate" type="date" required /></label
+          ><label
+            >Priority<select id="taskPriority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select></label
+          >
         </div>
-        <div class="dashboard-grid lower"><article class="card task-card"><div class="card-head"><div><p class="muted">OPEN TASKS</p><h3>Keep moving</h3></div><button class="text-btn" data-view="tasks">Manage →</button></div><div id="overviewTasks"></div></article><article class="card workout-card"><div class="card-head"><div><p class="muted">FITNESS</p><h3>Training this week</h3></div><button class="text-btn" data-view="workouts">Log workout →</button></div><div class="workout-summary"><div class="ring"><span id="workoutRing">3/4</span></div><div><strong>You're on a roll</strong><p class="muted">One more session to hit your weekly goal.</p><div class="mini-progress"><i style="width:75%"></i></div></div></div></article></div>
-      </section>
-
-      <section class="view" id="tasksView"><div class="section-head"><div><p class="muted">YOUR WORKSPACE</p><h2>Tasks</h2></div><button class="primary-btn" id="addTaskBtn">＋ New task</button></div><div class="view-toolbar"><div class="segmented"><button class="selected" data-range="today">Today</button><button data-range="week">Week</button><button data-range="month">Month</button><button data-range="year">Year</button></div><select id="taskFilter"><option value="all">All priorities</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select></div><div class="task-layout"><div class="card"><div class="task-list" id="fullTaskList"></div></div><div class="card agenda-card"><p class="muted">DEADLINE MAP</p><h3>This week</h3><div class="week-map" id="weekMap"></div></div></div></section>
-
-      <section class="view" id="workoutsView"><div class="section-head"><div><p class="muted">BUILD YOUR BASE</p><h2>Workouts</h2></div><button class="primary-btn" id="addWorkoutBtn">＋ Log workout</button></div><div class="workout-grid"><article class="card workout-hero"><p class="muted">WEEKLY GOAL</p><div class="big-number"><strong id="workoutBig">3</strong><span>/ 4 sessions</span></div><div class="goal-bar"><i id="goalBar"></i></div><p class="muted">You're 75% of the way there. Keep it up.</p><div class="workout-types"><span>Strength <b>2</b></span><span>Cardio <b>1</b></span><span>Mobility <b>0</b></span></div></article><article class="card"><div class="card-head"><div><p class="muted">RECENT SESSIONS</p><h3>Training log</h3></div></div><div id="workoutList"></div></article></div></section>
-
-      <section class="view" id="notesView"><div class="section-head"><div><p class="muted">THINK IN WRITING</p><h2>Notes & logs</h2></div><button class="primary-btn" id="addNoteBtn">＋ New note</button></div><div class="notes-layout"><div class="notes-list" id="notesList"></div><article class="card note-editor"><input id="noteTitle" placeholder="Note title" /><textarea id="noteBody" placeholder="Start writing your thoughts, checklists, or progress log..."></textarea><div class="editor-foot"><span class="muted">Auto-saved locally</span><button class="primary-btn" id="saveNoteBtn">Save note</button></div></article></div></section>
-
-      <section class="view" id="settingsView"><div class="section-head"><div><p class="muted">MAKE IT YOURS</p><h2>Settings</h2></div></div><div class="card settings-card"><div class="setting-row"><div><strong>Browser reminders</strong><p class="muted">Get a nudge for tasks with a reminder set.</p></div><button class="toggle" id="reminderToggle"><i></i></button></div><div class="setting-row"><div><strong>Local-first storage</strong><p class="muted">Everything stays on this device in your browser.</p></div><span class="pill success">Active</span></div><div class="setting-row"><div><strong>Install Taskflow</strong><p class="muted">Add it to your phone home screen for quick access.</p></div><button class="secondary-btn" id="installBtn">Install app</button></div></div></section>
-    </main>
-    <nav class="bottom-nav"><button class="active" data-view="overview">◈<span>Home</span></button><button data-view="tasks">✓<span>Tasks</span></button><button class="add-fab" id="mobileAdd">＋</button><button data-view="workouts">⌁<span>Train</span></button><button data-view="notes">▤<span>Notes</span></button></nav>
-  </div>
-
-  <dialog id="taskModal"><form method="dialog" id="taskForm" class="modal-form"><div class="modal-head"><div><p class="muted">NEW ENTRY</p><h3>Add a task</h3></div><button type="button" class="close-btn" data-close>×</button></div><label>Task name<input id="taskName" required placeholder="e.g. Review project brief" /></label><div class="form-grid"><label>Due date<input id="taskDate" type="date" required /></label><label>Priority<select id="taskPriority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label></div><label>Reminder<select id="taskReminder"><option value="none">No reminder</option><option value="morning">Morning of due date</option><option value="hour">1 hour before</option></select></label><button class="primary-btn full" type="submit">Create task</button></form></dialog>
-  <dialog id="workoutModal"><form method="dialog" id="workoutForm" class="modal-form"><div class="modal-head"><div><p class="muted">TRAINING LOG</p><h3>Log a workout</h3></div><button type="button" class="close-btn" data-close>×</button></div><label>Workout name<input id="workoutName" required placeholder="e.g. Upper body strength" /></label><div class="form-grid"><label>Date<input id="workoutDate" type="date" required /></label><label>Type<select id="workoutType"><option>Strength</option><option>Cardio</option><option>Mobility</option><option>Recovery</option></select></label></div><label>Duration (minutes)<input id="workoutDuration" type="number" min="1" value="45" /></label><button class="primary-btn full" type="submit">Save workout</button></form></dialog>
-  <script src="app.js"></script>
-</body>
+        <label
+          >Reminder<select id="taskReminder">
+            <option value="none">No reminder</option>
+            <option value="morning">Morning of due date</option>
+            <option value="hour">1 hour before</option>
+          </select></label
+        ><button class="primary-btn full" type="submit">Create task</button>
+      </form>
+    </dialog>
+    <dialog id="workoutModal">
+      <form method="dialog" id="workoutForm" class="modal-form">
+        <div class="modal-head">
+          <div>
+            <p class="muted">TRAINING LOG</p>
+            <h3>Log a workout</h3>
+          </div>
+          <button type="button" class="close-btn" data-close>×</button>
+        </div>
+        <label
+          >Workout name<input
+            id="workoutName"
+            required
+            placeholder="e.g. Upper body strength"
+        /></label>
+        <div class="form-grid">
+          <label>Date<input id="workoutDate" type="date" required /></label
+          ><label
+            >Type<select id="workoutType">
+              <option>Strength</option>
+              <option>Cardio</option>
+              <option>Mobility</option>
+              <option>Recovery</option>
+            </select></label
+          >
+        </div>
+        <label
+          >Duration (minutes)<input
+            id="workoutDuration"
+            type="number"
+            min="1"
+            value="45" /></label
+        ><button class="primary-btn full" type="submit">Save workout</button>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
 </html>

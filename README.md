@@ -17,7 +17,7 @@ Home, Tasks, Train, Notes, and Settings use bookmarkable hash routes (`#/home`, 
 
 ## Design system
 
-`styles.css` defines a single near-black/crimson theme. Cards use solid surfaces and subtle borders. Primary, secondary, text, and icon controls share focus rings and 180 ms transitions. Numeric metrics and dates use tabular figures; reduced-motion preferences disable animation and transitions. Icons are local Lucide assets, with their license in `icons/LICENSE`.
+`styles.css` defines a single near-black/crimson theme. Cards use solid surfaces and subtle borders. Primary, secondary, text, and icon controls share focus rings and 180 ms transitions. Numeric metrics and dates use tabular figures; reduced-motion preferences disable animation and transitions. UI symbols are local Lucide assets, with their license in `icons/LICENSE`. The TF identity uses two-path SVG masters in `public/brand/`, with crimson, bone and monochrome variants; see [brand assets](docs/brand-assets.md).
 
 The second pass adds a static, low-opacity grain texture over the `#090809` canvas and `#120e10` surfaces, bone text (`#f5f2f2` / `#a39a9d`), editorial indices, and hairline rules revealed with IntersectionObserver. Text buttons use deeper crimson (`#be123c`) for contrast with bone labels; charts and accents retain `#e11d48` / `#f43f5e`.
 
@@ -40,7 +40,7 @@ npm run build
 STATIC_DIR=dist npm start
 ```
 
-The browser build is written to ignored `dist/`. Install the PWA using the browser's Add to Home Screen / Install menu on a supported browser and a secure origin. Notification permissions are managed in Settings; task reminder selections are stored as metadata.
+The browser build is written to ignored `dist/`; `public/` assets are copied to its root. The source server and production build expose the same `/brand/`, `/icons/` and `/favicon.svg` URLs. SVG favicon, 16/32px PNG fallbacks, an Apple touch icon, and 192/512px plus maskable PWA icons share the TF geometry. Install the PWA using the browser's Add to Home Screen / Install menu on a supported browser and a secure origin. Notification permissions are managed in Settings; task reminder selections are stored as metadata.
 
 ## Verification
 
@@ -63,3 +63,5 @@ PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
 Browser checks cover desktop and mobile screenshots, narrow/tablet overflow, axe checks on all four main views, keyboard controls and focus, routes/history, task and workout operations, notes and drafts, goal states, reduced motion, serialized saving, and offline reload/reconnection. Captures and traces are stored in ignored `artifacts/` and `test-results/`.
 
 See [the repository audit](docs/audit.md), [first-pass verification](docs/verification.md), and [motion polish verification](docs/motion-polish.md).
+
+Regenerate the TF SVGs and installer images with `PLAYWRIGHT_CHANNEL=chrome npm run assets:brand` (or omit the channel when Playwright Chromium is installed). Generated assets are committed; regular builds do not require a browser.

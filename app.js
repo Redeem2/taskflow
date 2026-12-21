@@ -494,21 +494,21 @@ function refreshMetrics() {
   const metrics = dashboardMetrics(data, today);
   const count = metrics.workouts.length;
   const status = trainingStatus(count);
-  $("#completionStat").textContent = `${metrics.completion}%`;
+  motion.counter($("#completionStat"), metrics.completion, "%");
   $("#completionDetail").textContent =
     `${metrics.completed} of ${metrics.total} tasks this week`;
-  $("#dueStat").textContent = String(metrics.dueToday);
-  $("#focusStat").innerHTML =
-    `${metrics.minutes}<span class="stat-unit"> min</span>`;
-  $("#workoutStat").innerHTML = `${count}<span class="stat-unit"> / 4</span>`;
-  $("#workoutBig").textContent = String(count);
-  $("#workoutRing").textContent = `${count}/4`;
+  motion.counter($("#dueStat"), metrics.dueToday);
+  motion.counter($("#focusStat"), metrics.minutes, " min", true);
+  motion.counter($("#workoutStat"), count, " / 4", true);
+  motion.counter($("#workoutBig"), count);
+  motion.counter($("#workoutRing"), count, "/4");
   $("#trainingTitle").textContent = status.title;
   $("#trainingDetail").textContent = status.detail;
   $("#workoutGoalCopy").textContent = status.detail;
   ["#homeGoal", "#goalBar"].forEach((selector) => {
     /** @type {HTMLProgressElement} */ ($(selector)).value = Math.min(count, 4);
     $(selector).textContent = `${count} of 4`;
+    motion.fill($(`${selector}Fill`), Math.min(count, 4) / 4);
   });
   $("#weekLabel").textContent =
     `${prettyDate(metrics.week[0])} – ${prettyDate(metrics.week[6])}`;
@@ -518,12 +518,27 @@ function refreshMetrics() {
         `<span>${type}<b>${metrics.workouts.filter((workout) => workout.type === type).length}</b></span>`,
     )
     .join("");
-  $("#weeklyChart").innerHTML = metrics.days
-    .map(
-      (day, i) =>
-        `<i class="bar ${i === 6 ? "current" : ""}" style="height:${day.percent}%" title="${prettyDate(day.date)}: ${day.completed} of ${day.total} tasks complete (${day.percent}%)"></i>`,
+  const chart = $("#weeklyChart");
+  if (
+    metrics.days.some(
+      (day, index) =>
+        chart.children[index]?.getAttribute("data-date") !== day.date,
     )
-    .join("");
+  ) {
+    chart.replaceChildren(
+      ...metrics.days.map((day) => {
+        const bar = document.createElement("i");
+        bar.dataset.date = day.date;
+        return bar;
+      }),
+    );
+  }
+  metrics.days.forEach((day, index) => {
+    const bar = /** @type {HTMLElement} */ (chart.children[index]);
+    bar.className = `bar ${index === 6 ? "current" : ""}`;
+    bar.title = `${prettyDate(day.date)}: ${day.completed} of ${day.total} tasks complete (${day.percent}%)`;
+    motion.fill(bar, day.percent / 100, "y");
+  });
   $("#weeklyChart").setAttribute(
     "aria-label",
     metrics.days
@@ -539,7 +554,8 @@ function refreshMetrics() {
         `<span class="${i === 6 ? "current" : ""}">${day.label}</span>`,
     )
     .join("");
-  $("#pulseTotal").textContent = String(
+  motion.counter(
+    $("#pulseTotal"),
     metrics.days.reduce((sum, day) => sum + day.completed, 0),
   );
   $("#chartFoot").textContent = metrics.days.some((day) => day.total)

@@ -271,15 +271,21 @@
                   </p>
                 </div>
               </div>
-              <progress
-                class="goal-progress"
-                id="homeGoal"
-                max="4"
-                value="0"
-                aria-label="Weekly training goal"
-              >
-                0 of 4
-              </progress>
+              <div class="goal-meter">
+                <progress
+                  class="goal-progress"
+                  id="homeGoal"
+                  max="4"
+                  value="0"
+                  aria-label="Weekly training goal"
+                >
+                  0 of 4</progress
+                ><span
+                  class="goal-fill"
+                  id="homeGoalFill"
+                  aria-hidden="true"
+                ></span>
+              </div>
               <div class="training-foot">
                 <span class="muted" id="weekLabel">THIS WEEK</span
                 ><button class="text-btn" id="homeLogWorkout">
@@ -361,15 +367,21 @@
               <div class="big-number">
                 <strong id="workoutBig">0</strong><span>/ 4 sessions</span>
               </div>
-              <progress
-                class="goal-progress"
-                id="goalBar"
-                max="4"
-                value="0"
-                aria-label="Weekly training goal"
-              >
-                0 of 4
-              </progress>
+              <div class="goal-meter">
+                <progress
+                  class="goal-progress"
+                  id="goalBar"
+                  max="4"
+                  value="0"
+                  aria-label="Weekly training goal"
+                >
+                  0 of 4</progress
+                ><span
+                  class="goal-fill"
+                  id="goalBarFill"
+                  aria-hidden="true"
+                ></span>
+              </div>
               <p class="muted" id="workoutGoalCopy">
                 Log your first session. Your weekly goal is 4.
               </p>

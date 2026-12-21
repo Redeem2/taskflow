@@ -14,6 +14,97 @@ export function createMotion() {
   let rangeDirty = true;
   let scrollRange = 0;
 
+  /** @type {Set<Animation>} */
+  const animations = new Set();
+  /** @type {Map<HTMLElement, {value:number, animations:Animation[]}>} */
+  const counters = new Map();
+  /** @type {WeakMap<HTMLElement, {value:number, from:number, animation:Animation|null}>} */
+  const fills = new WeakMap();
+
+  /** @param {HTMLElement} element @param {Keyframe[]} frames @param {number} [duration] */
+  function animate(element, frames, duration = 180) {
+    if (preference.matches || typeof element.animate !== "function")
+      return null;
+    const view = element.closest(".view");
+    if (view && !view.classList.contains("active")) return null;
+    const animation = element.animate(frames, {
+      duration,
+      easing: "cubic-bezier(.22, 1, .36, 1)",
+    });
+    animations.add(animation);
+    animation.finished.then(
+      () => animations.delete(animation),
+      () => animations.delete(animation),
+    );
+    return animation;
+  }
+
+  /** Crossfade tabular figures; the new accessible value is final from the start.
+   * @param {HTMLElement} element @param {number} value @param {string} [suffix] @param {boolean} [smallUnit]
+   */
+  function counter(element, value, suffix = "", smallUnit = false) {
+    const previous = counters.get(element);
+    if (previous?.value === value) return;
+    previous?.animations.forEach((animation) => animation.finish());
+    const oldValue =
+      previous?.value ?? (Number.parseFloat(element.textContent || "0") || 0);
+    const number = document.createElement("span");
+    number.className = "counter-number";
+    number.textContent = String(value);
+    const unit = document.createElement("span");
+    unit.className = smallUnit ? "stat-unit" : "counter-suffix";
+    unit.textContent = suffix;
+    element.classList.add("counter");
+    element.dataset.value = String(value);
+    element.replaceChildren(number, unit);
+    const state = { value, animations: /** @type {Animation[]} */ ([]) };
+    counters.set(element, state);
+    if (oldValue === value || preference.matches) return;
+    const incoming = animate(number, [
+      { opacity: 0, transform: "translateY(4px)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ]);
+    if (!incoming) return;
+    const old = document.createElement("span");
+    old.className = "counter-previous";
+    old.setAttribute("aria-hidden", "true");
+    old.textContent = String(oldValue);
+    element.append(old);
+    const outgoing = animate(old, [
+      { opacity: 1, transform: "translateY(0)" },
+      { opacity: 0, transform: "translateY(-4px)" },
+    ]);
+    state.animations = outgoing ? [incoming, outgoing] : [incoming];
+    const cleanup = () => old.remove();
+    incoming.finished.then(cleanup, cleanup);
+  }
+
+  /** @param {HTMLElement} element @param {number} value @param {'x'|'y'} [axis] */
+  function fill(element, value, axis = "x") {
+    value = Math.min(1, Math.max(0, value));
+    const previous = fills.get(element);
+    if (previous?.value === value) return;
+    const progress =
+      previous?.animation?.effect?.getComputedTiming().progress ?? 1;
+    const from =
+      previous?.animation?.playState === "running"
+        ? previous.from + (previous.value - previous.from) * progress
+        : (previous?.value ?? 0);
+    previous?.animation?.cancel();
+    const transform = (amount = value) =>
+      `scale${axis.toUpperCase()}(${amount})`;
+    element.style.transform = transform();
+    const animation =
+      from !== value
+        ? animate(
+            element,
+            [{ transform: transform(from) }, { transform: transform() }],
+            240,
+          )
+        : null;
+    fills.set(element, { value, from, animation });
+  }
+
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
@@ -87,6 +178,8 @@ export function createMotion() {
   resize.observe(document.body);
   function updatePreference() {
     root.dataset.motion = preference.matches ? "reduced" : "full";
+    if (preference.matches)
+      animations.forEach((animation) => animation.finish());
     clearPointer();
   }
   preference.addEventListener("change", updatePreference);
@@ -99,5 +192,5 @@ export function createMotion() {
   }
   updatePreference();
   refresh();
-  return { refresh };
+  return { refresh, counter, fill, animate };
 }

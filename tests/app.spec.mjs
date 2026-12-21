@@ -558,3 +558,73 @@ test("reading progress and pointer highlights follow the page and motion prefere
     await expect(row).not.toHaveAttribute("data-sheen-active");
   }
 });
+
+test("metric transitions preserve final accessible values and retained chart bars", async ({
+  page,
+}) => {
+  await load(page);
+  await page
+    .locator(".bar")
+    .first()
+    .evaluate((element) => element.setAttribute("data-retained", "true"));
+  await page
+    .getByRole("button", { name: "Log a session", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Workout name" })
+    .fill("Motion check");
+  const update = await page.locator("#workoutForm").evaluate((form) => {
+    form.requestSubmit();
+    const counter = document.querySelector("#workoutStat");
+    return {
+      number: counter.querySelector(".counter-number").textContent,
+      previousHidden: counter
+        .querySelector(".counter-previous")
+        ?.getAttribute("aria-hidden"),
+      progress: document.querySelector("#homeGoal").value,
+      animated:
+        counter.querySelector(".counter-number").getAnimations().length > 0,
+    };
+  });
+  expect(update).toEqual({
+    number: "3",
+    previousHidden: "true",
+    progress: 3,
+    animated: true,
+  });
+  await expect(page.locator("#workoutStat")).toHaveText("3 / 4");
+  await expect(page.locator(".bar").first()).toHaveAttribute(
+    "data-retained",
+    "true",
+  );
+  await expect(page.locator("#homeGoalFill")).toHaveCSS(
+    "transform",
+    "matrix(0.75, 0, 0, 1, 0, 0)",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === "running").length,
+    ),
+  ).toBe(0);
+  await page
+    .getByRole("button", { name: "Log a session", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Workout name" })
+    .fill("Reduced motion check");
+  const reduced = await page.locator("#workoutForm").evaluate((form) => {
+    form.requestSubmit();
+    return {
+      previous: document.querySelectorAll(".counter-previous").length,
+      animations: document
+        .getAnimations()
+        .filter((animation) => animation.playState === "running").length,
+      count: document.querySelector("#workoutStat").textContent,
+    };
+  });
+  expect(reduced).toEqual({ previous: 0, animations: 0, count: "4 / 4" });
+});

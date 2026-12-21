@@ -249,7 +249,7 @@ app.post("/api/automation/suggest", async (req, res) => {
   try {
     const { kind, context } = req.body;
     if (
-      !["notes", "workouts"].includes(kind) ||
+      kind !== "workouts" ||
       !context ||
       typeof context !== "object" ||
       JSON.stringify(context).length > 20000

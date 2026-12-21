@@ -34,32 +34,8 @@ export function automationContext(state) {
 }
 /** @param {string} kind @param {any} context */
 export function localSuggestions(kind, context) {
-  if (kind === "notes") {
-    const open = context.tasks
-      .filter((/** @type {any} */ task) => !task.done)
-      .slice(0, 3);
-    const latest = context.workouts[0];
-    return {
-      notes: [
-        {
-          title: "Turn the next step into a plan",
-          body: open.length
-            ? `Next actions\n${open.map((/** @type {any} */ task) => `- ${task.title} — define the first 10-minute step (due ${task.date}).`).join("\n")}\n- Choose one priority and reserve a time to start.`
-            : "Next actions\n- Name one outcome for today.\n- Break it into a 10-minute first step.\n- Decide when to start.",
-        },
-        {
-          title: "Reflect on your training",
-          body: latest
-            ? `Training reflection — ${latest.name}\n- What felt strong?\n- What needs more practice or recovery?\n- Choose one adjustment for the next ${latest.type.toLowerCase()} session.`
-            : "Training reflection\n- What movement would fit today?\n- How much time is realistic?\n- Record how the session felt afterward.",
-        },
-        {
-          title: "Close the loop",
-          body: `Daily review\n- Progress: ${context.tasks.filter((/** @type {any} */ task) => task.done).length} completed task(s) in the recent context; ${context.workouts.length} recent session(s).\n- A lesson to keep:\n- One open question:\n- Tomorrow’s first step:`,
-        },
-      ],
-    };
-  }
+  if (kind !== "workouts")
+    throw new Error("Suggestions are available in Train only");
   const names =
     context.workoutType === "Mobility" || context.workoutType === "Recovery"
       ? ["Bodyweight squat", "Thoracic rotation", "Bird dog"]
@@ -76,29 +52,8 @@ export function localSuggestions(kind, context) {
 }
 /** Never trust provider HTML, exercise names, counts, or numerical bounds. @param {string} kind @param {any} value */
 export function validateSuggestions(kind, value) {
-  if (kind === "notes") {
-    if (
-      !Array.isArray(value?.notes) ||
-      !value.notes.length ||
-      value.notes.length > 5 ||
-      value.notes.some(
-        (/** @type {any} */ note) =>
-          typeof note.title !== "string" ||
-          !note.title.trim() ||
-          note.title.length > 200 ||
-          typeof note.body !== "string" ||
-          !note.body.trim() ||
-          note.body.length > 6000,
-      )
-    )
-      throw new Error("Provider returned invalid note suggestions");
-    return {
-      notes: value.notes.map((/** @type {any} */ note) => ({
-        title: note.title,
-        body: note.body,
-      })),
-    };
-  }
+  if (kind !== "workouts")
+    throw new Error("Suggestions are available in Train only");
   if (
     !Array.isArray(value?.exercises) ||
     !value.exercises.length ||

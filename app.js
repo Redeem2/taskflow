@@ -1,3 +1,4 @@
+import { workspaceStreak, activityDay } from "./client/streaks.mjs";
 import { mountCalendar } from "./client/calendar-ui.mjs";
 import { mountPlatform } from "./client/platform-ui.mjs";
 import { createMotion } from "./motion.mjs";
@@ -158,6 +159,7 @@ function captureFocus() {
   };
 }
 function render() {
+  today.setTime(Date.now());
   const restoreFocus = captureFocus();
   const open = data.tasks
     .filter((t) => !t.done)
@@ -297,6 +299,8 @@ function bindDynamic() {
         );
         if (!task) return;
         task.done = !task.done;
+        if (task.done) task.completedAt = new Date().toISOString();
+        else delete task.completedAt;
         if (task.done && task.repeat && task.repeat !== "none") {
           const next = new Date(task.date + "T12:00:00");
           if (task.repeat === "daily") next.setDate(next.getDate() + 1);
@@ -322,7 +326,9 @@ function bindDynamic() {
                 item.repeat === task.repeat,
             )
           ) {
-            data.tasks.push({ ...task, id: newId(), done: false, date });
+            const nextTask = { ...task, id: newId(), done: false, date };
+            delete nextTask.completedAt;
+            data.tasks.push(nextTask);
           }
         }
         persistAndRender();
@@ -552,6 +558,23 @@ function emptyState(title, detail, action = "", kind = "") {
   return `<div class="empty-state"><strong>${title}</strong><p>${detail}</p>${action ? `<button class="text-btn" data-empty-action="${kind}">${action}<span class="icon icon-arrow" aria-hidden="true"></span></button>` : ""}</div>`;
 }
 function refreshMetrics() {
+  const streak = workspaceStreak(data);
+  $("#headerStreak").classList.toggle("lit", streak.lit);
+  $("#headerStreak").setAttribute(
+    "aria-label",
+    `${streak.current} day streak. ${streak.lit ? "Activity logged today" : "No activity logged today"}.`,
+  );
+  motion.counter($("#headerStreakCount"), streak.current);
+  motion.counter($("#currentStreak"), streak.current);
+  motion.counter($("#longestStreak"), streak.longest);
+  $("#streakTitle").textContent = streak.lit
+    ? "Today is on the record."
+    : streak.current
+      ? "Keep the practice going."
+      : "Start with one thing.";
+  $("#streakDetail").textContent =
+    `${streak.lit ? "A task, session, or note is logged today." : "Complete a task, log a session, or save a note to light your flame."} ${streak.timezone}${streak.freezeDaysUsed ? ` · ${streak.freezeDaysUsed} freeze day(s) used` : ""}`;
+
   const metrics = dashboardMetrics(data, today);
   const count = metrics.workouts.length;
   const status = trainingStatus(count);
@@ -683,6 +706,29 @@ $("#saveNoteBtn").onclick = async () => {
   }
   note.title = field("#noteTitle").value.trim() || "Untitled note";
   note.body = field("#noteBody").value;
+  data.activity ||= [];
+  if (!note.updatedAt && note.body && note.date !== iso(new Date()))
+    data.activity.push({
+      id: crypto.randomUUID(),
+      kind: "notes",
+      entityId: note.id,
+      occurredAt: note.date,
+    });
+  note.updatedAt = new Date().toISOString();
+  const streakToday = workspaceStreak(data);
+  if (
+    !data.activity.some(
+      (log) =>
+        log.entityId === note.id &&
+        activityDay(log.occurredAt, streakToday.timezone) === streakToday.today,
+    )
+  )
+    data.activity.push({
+      id: crypto.randomUUID(),
+      kind: "notes",
+      entityId: note.id,
+      occurredAt: note.updatedAt,
+    });
   note.date = iso(new Date());
   note.calendarDate = field("#noteCalendarDate").value;
   note.pinned = /** @type {HTMLInputElement} */ (field("#notePinned")).checked;
@@ -770,6 +816,12 @@ async function hydrate() {
 }
 hydrate();
 window.addEventListener("online", hydrate);
+setInterval(() => {
+  if (!document.hidden) render();
+}, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) render();
+});
 
 $("#homeLogWorkout").onclick = () => openWorkoutModal();
 document.addEventListener("click", (event) => {

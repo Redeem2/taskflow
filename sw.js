@@ -11,6 +11,8 @@ const SHELL = [
   "./client/platform-ui.mjs",
   "./client/calendar.mjs",
   "./client/calendar-ui.mjs",
+  "./client/streaks.mjs",
+  "./icons/flame.svg",
   "./manifest.json",
   "./public/favicon.svg",
   "./public/brand/tf-crimson.svg",

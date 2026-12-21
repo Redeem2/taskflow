@@ -177,13 +177,13 @@
           </div>
           <div class="top-actions">
             <time id="dateLabel"></time
-            ><button
-              class="icon-btn"
-              id="notifyBtn"
-              aria-label="Enable browser reminders"
-              title="Enable browser reminders"
-            >
-              <span class="icon icon-bell" aria-hidden="true"></span></button
+            ><a
+              class="streak-indicator"
+              id="headerStreak"
+              href="#/home"
+              aria-label="No activity logged today"
+              ><span class="icon icon-flame" aria-hidden="true"></span
+              ><span id="headerStreakCount">0</span></a
             ><a
               class="avatar small"
               href="#/settings"
@@ -210,6 +210,23 @@
               <span class="icon icon-plus" aria-hidden="true"></span>Add task
             </button>
           </div>
+          <article class="card streak-card" aria-labelledby="streakTitle">
+            <div>
+              <p class="muted">THE DAILY PRACTICE</p>
+              <h3 id="streakTitle">Start with one thing.</h3>
+              <p class="muted" id="streakDetail">
+                Complete a task, log a session, or save a note.
+              </p>
+            </div>
+            <div class="streak-numbers">
+              <div>
+                <strong id="currentStreak">0</strong><small>Current days</small>
+              </div>
+              <div>
+                <strong id="longestStreak">0</strong><small>Longest days</small>
+              </div>
+            </div>
+          </article>
           <div class="home-grid">
             <div class="stats-grid" aria-label="This week at a glance">
               <article class="stat-card">
@@ -528,7 +545,10 @@
           <div class="card settings-card">
             <div class="setting-row">
               <div>
-                <strong>Browser reminders</strong>
+                <strong>Browser reminders</strong
+                ><button class="text-btn" id="notifyBtn">
+                  Enable reminders
+                </button>
                 <p class="muted">Allow this browser to show notifications.</p>
               </div>
               <button

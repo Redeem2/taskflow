@@ -94,6 +94,20 @@ export function validateState(value) {
           throw new Error(`Invalid ${key}`);
     }
   }
+  if (
+    value.activity !== undefined &&
+    (!Array.isArray(value.activity) ||
+      value.activity.length > 100000 ||
+      value.activity.some(
+        (/** @type {any} */ log) =>
+          typeof log.id !== "string" ||
+          log.kind !== "notes" ||
+          !Number.isSafeInteger(log.entityId) ||
+          typeof log.occurredAt !== "string" ||
+          Number.isNaN(Date.parse(log.occurredAt)),
+      ))
+  )
+    throw new Error("Invalid activity log");
   if (value.preferences) {
     try {
       new Intl.DateTimeFormat("en", {
@@ -172,17 +186,17 @@ export function mergeStates(base, local, remote) {
   /** @type {string[]} */ const conflicts = [];
   const equal = (/** @type {any} */ a, /** @type {any} */ b) =>
     JSON.stringify(a) === JSON.stringify(b);
-  for (const key of ["tasks", "workouts", "notes"]) {
+  for (const key of ["tasks", "workouts", "notes", "activity"]) {
     const rows = new Map();
-    for (const row of remote[key]) rows.set(row.id, row);
+    for (const row of remote[key] || []) rows.set(row.id, row);
     const original = new Map(
-      base[key].map((/** @type {any} */ row) => [row.id, row]),
+      (base[key] || []).map((/** @type {any} */ row) => [row.id, row]),
     );
     const ours = new Map(
-      local[key].map((/** @type {any} */ row) => [row.id, row]),
+      (local[key] || []).map((/** @type {any} */ row) => [row.id, row]),
     );
     const theirs = new Map(
-      remote[key].map((/** @type {any} */ row) => [row.id, row]),
+      (remote[key] || []).map((/** @type {any} */ row) => [row.id, row]),
     );
     for (const id of new Set([...original.keys(), ...ours.keys()])) {
       const before = original.get(id),

@@ -504,29 +504,15 @@
               /><label class="sr-only" for="noteBody">Note content</label
               ><textarea
                 id="noteBody"
+                maxlength="500000"
                 placeholder="A thought, a plan, or a few lines about today…"
               ></textarea>
-              <div class="note-scheduling">
-                <label class="platform-field"
-                  >Calendar date<input
-                    id="noteCalendarDate"
-                    type="date" /></label
-                ><label class="inline-check"
-                  ><input id="notePinned" type="checkbox" /> Pin to
-                  calendar</label
-                >
-              </div>
               <div class="editor-foot">
                 <span class="muted" id="noteStatus" role="status"
-                  >Write a note, then save.</span
+                  >Changes save automatically.</span
                 ><button class="primary-btn" id="saveNoteBtn">Save note</button>
               </div>
             </article>
-            <article
-              class="card note-automation"
-              id="noteAutomation"
-              aria-label="Note automation"
-            ></article>
           </div>
         </section>
 

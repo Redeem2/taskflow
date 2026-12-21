@@ -120,27 +120,12 @@ const calendar = mountCalendar({
   create: (kind, date) => {
     if (kind === "tasks") openTaskModal(null, date);
     else if (kind === "workouts") openWorkoutModal(null, date);
-    else {
-      selectedNoteId = null;
-      loadNote();
-      field("#noteCalendarDate").value = date;
-      rememberDraft();
-      render();
-      location.hash = "/notes";
-      field("#noteTitle").focus();
-    }
   },
 });
 
 const automation = mountAutomation({
   getState: () => data,
   getWorkspace: () => store.activeId,
-  getNoteKey: () => selectedNoteId,
-  insertNote: (body) => {
-    const existing = field("#noteBody").value;
-    field("#noteBody").value = existing ? `${existing}\n\n${body}` : body;
-    rememberDraft();
-  },
 });
 
 function captureFocus() {
@@ -417,6 +402,7 @@ function showRoute(focus = true) {
     history.replaceState(null, "", "#/home");
   }
   const view = routes[route] || "overview";
+  if (view === "calendar") calendar.refresh();
   const label =
     view === "overview"
       ? "Home"
@@ -681,37 +667,51 @@ async function saveMotivation() {
     : storageMessage;
 }
 function loadNote() {
-  automation.resetNotes();
   motion.reveal($(".note-editor"));
   const note = data.notes.find((item) => item.id === selectedNoteId);
   const draft = noteDrafts.get(selectedNoteId);
   field("#noteTitle").value = draft?.title ?? note?.title ?? "";
   field("#noteBody").value = draft?.body ?? note?.body ?? "";
-  field("#noteCalendarDate").value =
-    draft?.calendarDate ?? note?.calendarDate ?? "";
-  /** @type {HTMLInputElement} */ (field("#notePinned")).checked =
-    draft?.pinned ?? note?.pinned ?? false;
   $("#noteStatus").textContent = draft
     ? "Unsaved changes"
     : note
-      ? "Saved note · edit and save to update"
-      : "Write a note, then save.";
+      ? "All changes saved on this device"
+      : "Changes save automatically.";
 }
+let noteSyncTimer = 0;
 function rememberDraft() {
-  noteDrafts.set(selectedNoteId, {
-    title: field("#noteTitle").value,
-    body: field("#noteBody").value,
-    calendarDate: field("#noteCalendarDate").value,
-    pinned: /** @type {HTMLInputElement} */ (field("#notePinned")).checked,
-  });
-  $("#noteStatus").textContent = "Unsaved changes";
+  const title = field("#noteTitle").value,
+    body = field("#noteBody").value;
+  if (
+    !title.trim() &&
+    !body.trim() &&
+    !data.notes.some((note) => note.id === selectedNoteId)
+  )
+    return;
+  updateNote();
+  const staged = store.stage(data);
+  $("#noteStatus").textContent = staged
+    ? "Saved on this device · syncing…"
+    : storageMessage;
+  renderNotes();
+  bindDynamic();
+  refreshMetrics();
+  clearTimeout(noteSyncTimer);
+  const workspace = store.activeId,
+    id = selectedNoteId;
+  noteSyncTimer = window.setTimeout(async () => {
+    if (workspace !== store.activeId) return;
+    const saved = await save();
+    if (workspace === store.activeId && id === selectedNoteId)
+      $("#noteStatus").textContent = saved
+        ? "All changes saved"
+        : storageMessage;
+  }, 350);
 }
 field("#noteTitle").oninput = rememberDraft;
 field("#noteBody").oninput = rememberDraft;
-field("#noteCalendarDate").onchange = rememberDraft;
-field("#notePinned").onchange = rememberDraft;
 loadNote();
-$("#saveNoteBtn").onclick = async () => {
+function updateNote() {
   const original = selectedNoteId;
   let note = data.notes.find((item) => item.id === selectedNoteId);
   if (!note) {
@@ -745,9 +745,12 @@ $("#saveNoteBtn").onclick = async () => {
       occurredAt: note.updatedAt,
     });
   note.date = iso(new Date());
-  note.calendarDate = field("#noteCalendarDate").value;
-  note.pinned = /** @type {HTMLInputElement} */ (field("#notePinned")).checked;
   noteDrafts.delete(original);
+  return note;
+}
+$("#saveNoteBtn").onclick = async () => {
+  clearTimeout(noteSyncTimer);
+  const note = updateNote();
   const id = selectedNoteId;
   const title = note.title;
   const body = note.body;
@@ -832,10 +835,16 @@ async function hydrate() {
 hydrate();
 window.addEventListener("online", hydrate);
 setInterval(() => {
-  if (!document.hidden) render();
+  if (!document.hidden) {
+    today.setTime(Date.now());
+    refreshMetrics();
+  }
 }, 60000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) render();
+  if (!document.hidden) {
+    today.setTime(Date.now());
+    refreshMetrics();
+  }
 });
 
 $("#homeLogWorkout").onclick = () => openWorkoutModal();

@@ -5,20 +5,15 @@ import {
   httpProvider,
 } from "./automation.mjs";
 import { escapeHTML as esc } from "../domain.mjs";
-/** @param {{getState:()=>import('../domain.mjs').State,getWorkspace:()=>string,getNoteKey:()=>number|null|undefined,insertNote:(body:string)=>void}} options */
-export function mountAutomation({
-  getState,
-  getWorkspace,
-  getNoteKey,
-  insertNote,
-}) {
+/** @param {{getState:()=>import('../domain.mjs').State,getWorkspace:()=>string}} options */
+export function mountAutomation({ getState, getWorkspace }) {
   const automation = createAutomation();
   const $ = (/** @type {string} */ selector) =>
     /** @type {HTMLElement} */ (document.querySelector(selector));
   const input = (/** @type {string} */ selector) =>
     /** @type {HTMLInputElement} */ ($(selector));
   $("#automationSettings").innerHTML =
-    `<div class="card-head"><div><p class="muted">AUTOMATION / OPTIONAL</p><h3>Useful suggestions. Your choice.</h3></div><span class="pill" id="providerLabel">Local</span></div><p class="muted">Local templates work offline and send nothing. Connected suggestions send recent task titles, training details, and up to four note excerpts only when you request them. Always review before applying.</p><div class="form-grid"><label class="platform-field">Provider<select id="automationProvider"><option value="local">Local / offline</option><option value="proxy">Deployment proxy</option><option value="byok">Bring your own provider</option></select></label><label class="platform-field">Provider endpoint<input id="providerEndpoint" type="url" placeholder="https://your-provider.example/suggest" autocomplete="off"></label></div><label class="platform-field">API key (this tab only)<input id="providerKey" type="password" autocomplete="off" placeholder="Optional bearer token"></label><div class="action-row"><button class="secondary-btn" id="configureProvider">Use provider</button><button class="text-btn" id="clearProvider">Clear connection</button></div><p class="muted" id="providerStatus" role="status">No API key is stored in browser storage, backups, or source code. A connected endpoint must implement the Taskflow suggestion contract.</p>`;
+    `<div class="card-head"><div><p class="muted">AUTOMATION / OPTIONAL</p><h3>Useful suggestions. Your choice.</h3></div><span class="pill" id="providerLabel">Local</span></div><p class="muted">Local templates work offline and send nothing. Connected suggestions send recent task titles and training details only when you request them. Always review before applying.</p><div class="form-grid"><label class="platform-field">Provider<select id="automationProvider"><option value="local">Local / offline</option><option value="proxy">Deployment proxy</option><option value="byok">Bring your own provider</option></select></label><label class="platform-field">Provider endpoint<input id="providerEndpoint" type="url" placeholder="https://your-provider.example/suggest" autocomplete="off"></label></div><label class="platform-field">API key (this tab only)<input id="providerKey" type="password" autocomplete="off" placeholder="Optional bearer token"></label><div class="action-row"><button class="secondary-btn" id="configureProvider">Use provider</button><button class="text-btn" id="clearProvider">Clear connection</button></div><p class="muted" id="providerStatus" role="status">No API key is stored in browser storage, backups, or source code. A connected endpoint must implement the Taskflow suggestion contract.</p>`;
   $("#configureProvider").onclick = () => {
     try {
       const mode = input("#automationProvider").value;
@@ -53,80 +48,6 @@ export function mountAutomation({
     $("#providerLabel").textContent = "Local";
     $("#providerStatus").textContent =
       "Connection and in-memory credential cleared.";
-  };
-  const noteRoot = $("#noteAutomation");
-  noteRoot.innerHTML = `<div class="action-row"><button class="secondary-btn" id="suggestNotes">Suggest note additions</button><span class="muted automation-source" id="noteSuggestionStatus" role="status">Local templates ready</span></div><div id="noteSuggestions" aria-label="Note suggestion drafts"></div>`;
-  let noteController = new AbortController();
-  $("#suggestNotes").onclick = async () => {
-    noteController.abort();
-    noteController = new AbortController();
-    const signal = noteController.signal;
-    const workspace = getWorkspace(),
-      key = getNoteKey();
-    /** @type {HTMLButtonElement} */ ($("#suggestNotes")).disabled = true;
-    $("#noteSuggestionStatus").textContent = "Drafting suggestions…";
-    noteRoot.setAttribute("aria-busy", "true");
-    try {
-      const { result, source } = await automation.suggest(
-        "notes",
-        automationContext(getState()),
-        signal,
-      );
-      if (
-        signal.aborted ||
-        workspace !== getWorkspace() ||
-        key !== getNoteKey()
-      )
-        return;
-      $("#noteSuggestionStatus").textContent = source;
-      $("#noteSuggestions").replaceChildren(
-        ...(result.notes || []).map(
-          (/** @type {{title:string,body:string}} */ note) => {
-            const card = document.createElement("article");
-            card.className = "suggestion-card";
-            const title = document.createElement("h4");
-            title.textContent = note.title;
-            const body = document.createElement("p");
-            body.textContent = note.body;
-            const actions = document.createElement("div");
-            actions.className = "action-row";
-            const insert = document.createElement("button");
-            insert.type = "button";
-            insert.className = "text-btn";
-            insert.textContent = "Insert draft";
-            const dismiss = document.createElement("button");
-            dismiss.type = "button";
-            dismiss.className = "text-btn";
-            dismiss.textContent = "Dismiss";
-            insert.onclick = () => {
-              if (workspace !== getWorkspace() || key !== getNoteKey()) return;
-              insertNote(note.body);
-              card.remove();
-              $("#noteSuggestionStatus").textContent =
-                "Draft inserted · review and save your note.";
-              input("#noteBody").focus();
-            };
-            dismiss.onclick = () => {
-              card.remove();
-              $("#noteSuggestionStatus").textContent = "Draft dismissed.";
-              $("#suggestNotes").focus();
-            };
-            actions.append(insert, dismiss);
-            card.append(title, body, actions);
-            return card;
-          },
-        ),
-      );
-    } catch (error) {
-      if (!signal.aborted)
-        $("#noteSuggestionStatus").textContent =
-          `Suggestions unavailable: ${String(error)}`;
-    } finally {
-      if (!signal.aborted) {
-        /** @type {HTMLButtonElement} */ ($("#suggestNotes")).disabled = false;
-        noteRoot.removeAttribute("aria-busy");
-      }
-    }
   };
   const builder = $("#exerciseBuilder");
   builder.innerHTML = `<div class="builder-heading"><div><h4>Exercise plan</h4><p class="muted">Optional · weight in kg · RPE from 1–10</p></div><button class="text-btn" type="button" id="suggestWorkout">Suggest exercises</button></div><div class="exercise-picker"><label class="platform-field">Exercise<select id="exercisePicker">${[
@@ -315,13 +236,6 @@ export function mountAutomation({
       $("#workoutSuggestionStatus").textContent =
         "Build your own plan or start with a suggestion. Adapt it to your ability.";
       builder.removeAttribute("aria-busy");
-    },
-    resetNotes() {
-      noteController.abort();
-      $("#noteSuggestions").replaceChildren();
-      /** @type {HTMLButtonElement} */ ($("#suggestNotes")).disabled = false;
-      $("#noteSuggestionStatus").textContent = "Local templates ready";
-      noteRoot.removeAttribute("aria-busy");
     },
   };
 }

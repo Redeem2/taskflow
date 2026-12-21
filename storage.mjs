@@ -150,18 +150,22 @@ export function createStore(notify, options = {}) {
       return false;
     }
   }
-  /** @param {State} state */
-  function persist(state) {
+  /** Stage each edit locally before debounced network sync. @param {State} state */
+  function stage(state) {
     if (blocked) {
       notify(warning);
-      return Promise.resolve(false);
+      return false;
     }
     validateState(state);
     const workspace = current();
     workspace.state = state;
     workspace.pending = true;
-    const saved = checkpoint();
-    if (!saved) return Promise.resolve(false);
+    return checkpoint();
+  }
+  /** @param {State} state */
+  function persist(state) {
+    const workspace = current();
+    if (!stage(state)) return Promise.resolve(false);
     notify("Saved on this device · sync pending");
     queue = queue.then(() => sync(workspace)).catch(() => false);
     return queue;
@@ -217,6 +221,7 @@ export function createStore(notify, options = {}) {
       return blocked;
     },
     persist,
+    stage,
     load,
     setAdapter(/** @type {ReturnType<typeof httpAdapter>|null} */ next) {
       adapter = next;

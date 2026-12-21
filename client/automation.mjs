@@ -30,9 +30,6 @@ export function automationContext(state) {
         date,
         exercises,
       })),
-    notes: state.notes
-      .slice(0, 4)
-      .map(({ title, body }) => ({ title, body: body.slice(0, 1200) })),
   };
 }
 /** @param {string} kind @param {any} context */

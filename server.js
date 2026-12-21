@@ -333,7 +333,23 @@ app.put("/api/motivation", (req, res) => {
 app.get("/api/metrics", (_req, res) => {
   const state = readState(),
     completed = state.tasks.filter((t) => t.done).length;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 6);
+  const firstDay = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+  const buckets = new Map();
+  for (const task of state.tasks)
+    if (task.date >= firstDay) {
+      const day = buckets.get(task.date) || {
+        date: task.date,
+        total: 0,
+        completed: 0,
+      };
+      day.total++;
+      day.completed += Number(task.done);
+      buckets.set(task.date, day);
+    }
   res.json({
+    days: [...buckets.values()].sort((a, b) => a.date.localeCompare(b.date)),
     totalTasks: state.tasks.length,
     completedTasks: completed,
     completionRate: state.tasks.length

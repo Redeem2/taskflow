@@ -2837,3 +2837,8 @@ input[type="checkbox"] {
     padding: 20px;
   }
 }
+
+#platformSettings .card-head,
+#automationSettings .card-head {
+  margin-bottom: 24px;
+}

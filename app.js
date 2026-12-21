@@ -199,8 +199,8 @@ function render() {
       .map((task) => taskHTML(task, false))
       .join("") ||
     emptyState(
-      "A little room to begin.",
-      "Add your next task and keep the important work in view.",
+      "No open tasks.",
+      "Add a task to plan your next step.",
       "Add a task",
       "task",
     );
@@ -213,8 +213,8 @@ function render() {
   $("#fullTaskList").innerHTML =
     tasks.map((task) => taskHTML(task, true)).join("") ||
     emptyState(
-      "No tasks here yet.",
-      "Choose another range or priority, or add a task to this view.",
+      "No tasks in this view.",
+      "Change the date or priority filter, or add a task.",
       "Add a task",
       "task",
     );
@@ -245,12 +245,12 @@ function render() {
       .sort((a, b) => b.date.localeCompare(a.date))
       .map(
         (workout) =>
-          `<div class="workout-log"><span class="workout-log-icon" aria-hidden="true"><span class="icon icon-train"></span></span><div class="workout-log-copy"><strong>${escapeHTML(workout.name)}</strong><small>${escapeHTML(workout.type)} · ${workout.duration} min${workout.exercises?.length ? ` · ${workout.exercises.length} exercises` : ""}</small></div><time datetime="${escapeHTML(workout.date)}">${prettyDate(workout.date)}</time><div class="workout-actions"><button class="text-btn" data-edit-workout="${workout.id}" aria-label="Edit ${escapeHTML(workout.name)}">Edit</button><button class="text-btn danger-btn" data-delete-workout="${workout.id}" aria-label="Delete ${escapeHTML(workout.name)}">Delete</button></div></div>`,
+          `<div class="workout-log"><span class="workout-log-icon" aria-hidden="true"><span class="icon icon-train"></span></span><div class="workout-log-copy"><strong>${escapeHTML(workout.name)}</strong><small>${escapeHTML(workout.type)} · ${workout.duration} min${workout.exercises?.length ? ` · ${workout.exercises.length} ${workout.exercises.length === 1 ? "exercise" : "exercises"}` : ""}</small></div><time datetime="${escapeHTML(workout.date)}">${prettyDate(workout.date)}</time><div class="workout-actions"><button class="text-btn" data-edit-workout="${workout.id}" aria-label="Edit ${escapeHTML(workout.name)}">Edit</button><button class="text-btn danger-btn" data-delete-workout="${workout.id}" aria-label="Delete ${escapeHTML(workout.name)}">Delete</button></div></div>`,
       )
       .join("") ||
     emptyState(
-      "Your training log starts here.",
-      "Log a session to keep a record of your training.",
+      "No sessions recorded.",
+      "Log a workout to track your training.",
       "Log a workout",
       "workout",
     );
@@ -276,8 +276,8 @@ function renderNotes() {
       )
       .join("") ||
     emptyState(
-      "A blank page is a start.",
-      "Keep a thought, a plan, or a note to return to.",
+      "No saved notes.",
+      "Start typing in the editor. Changes save automatically.",
       "Write your first note",
       "note",
     );
@@ -577,10 +577,10 @@ function refreshMetrics() {
   motion.counter($("#currentStreak"), streak.current);
   motion.counter($("#longestStreak"), streak.longest);
   $("#streakTitle").textContent = streak.lit
-    ? "Today is on the record."
+    ? "Activity logged today."
     : streak.current
-      ? "Keep the practice going."
-      : "Start with one thing.";
+      ? "Your streak is still active."
+      : "No activity logged today.";
   $("#streakDetail").textContent =
     `${streak.lit ? "A task, session, or note is logged today." : "Complete a task, log a session, or save a note to light your flame."} ${streak.timezone}${streak.freezeDaysUsed ? ` · ${streak.freezeDaysUsed} freeze day(s) used` : ""}`;
 
@@ -594,7 +594,7 @@ function refreshMetrics() {
   motion.counter($("#focusStat"), metrics.minutes, " min", true);
   motion.counter($("#workoutStat"), count, " / 4", true);
   motion.counter($("#workoutBig"), count);
-  motion.counter($("#workoutRing"), count, "/4");
+  motion.counter($("#workoutRing"), count, " / 4");
   $("#trainingTitle").textContent = status.title;
   $("#trainingDetail").textContent = status.detail;
   $("#workoutGoalCopy").textContent = status.detail;

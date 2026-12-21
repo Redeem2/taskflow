@@ -26,7 +26,7 @@ export function weekDays(now) {
 export function trainingStatus(count, goal = 4) {
   if (count === 0)
     return {
-      title: "Your week starts here.",
+      title: "No sessions logged this week.",
       detail: `Log your first session. Your weekly goal is ${goal}.`,
     };
   if (count >= goal)

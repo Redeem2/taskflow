@@ -1,12 +1,19 @@
+import { createStore } from './storage.mjs';
 import { dashboardMetrics, trainingStatus, localDate, escapeHTML } from './domain.mjs';
 const today = new Date();
 const iso = localDate;
 const prettyDate = value => new Date(value + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const storageKey='taskflow-data-v1';
 
-let data={tasks:[],workouts:[],notes:[],reminders:false}; let selectedNoteId; let currentRange='today'; let serverReady=false; let editingTaskId=null; let editingWorkoutId=null; let pendingSave=Promise.resolve();
+
+const store = createStore(message => {
+  document.querySelector('#storageStatus').textContent = message;
+  const status = document.querySelector('#appStatus');
+  if (status) status.textContent = message;
+});
+let data=store.cached; let selectedNoteId; let currentRange='today'; let editingTaskId=null; let editingWorkoutId=null;
 const motivationQuotes=['Small steps still move you forward.','Make today useful, not perfect.','Your future self is built by what you do today.','Consistency is a quiet form of confidence.','Give the important work your clearest hour.'];
-const save=()=>{localStorage.setItem(storageKey,JSON.stringify(data));if(serverReady)pendingSave=fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(()=>{});return pendingSave;};
+const save = () => store.persist(data);
+function persistAndRender() { render(); return save(); }
 const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
 function render(){
   const open=data.tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date));
@@ -23,11 +30,43 @@ function render(){
   $('#workoutList').innerHTML=data.workouts.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(w=>`<div class="workout-log"><span class="workout-log-icon">${w.type==='Cardio'?'↗':w.type==='Mobility'?'◌':'◒'}</span><div class="workout-log-copy"><strong>${w.name}</strong><small>${w.type} · ${w.duration} min</small></div><time>${prettyDate(w.date)}</time><div class="workout-actions"><button class="text-btn" data-edit-workout="${w.id}">Edit</button><button class="text-btn danger-btn" data-delete-workout="${w.id}">Delete</button></div></div>`).join('')||'<p class="muted" style="padding:20px 0">No workouts logged yet.</p>';
   $('#notesList').innerHTML=data.notes.map(n=>`<div class="note-tile ${n.id===selectedNoteId?'selected':''}" data-note="${n.id}"><strong>${n.title}</strong><p>${n.body.slice(0,70)}${n.body.length>70?'…':''}</p><small>${prettyDate(n.date)}</small></div>`).join('');
   $('#reminderToggle').classList.toggle('on',data.reminders);
-  bindDynamic(); refreshMetrics(); save();
+  bindDynamic(); refreshMetrics();
 }
 function taskHTML(t){return `<div class="task-row"><button class="check ${t.done?'done':''}" data-toggle="${t.id}"></button><div><strong>${t.title}</strong><small class="muted">${prettyDate(t.date)} ${t.repeat&&t.repeat!=='none'?`· ↻ ${t.repeat}`:''}</small></div><span class="task-meta">${t.priority}</span></div>`}
 function filteredTasks(){const f=$('#taskFilter')?.value||'all';const start=new Date(iso(today)+'T00:00:00');const limits={today:0,week:6,month:30,year:365};const end=new Date(start);end.setDate(end.getDate()+(limits[currentRange]??0));return data.tasks.filter(t=>{const d=new Date(t.date+'T12:00:00');return (currentRange==='today'?t.date===iso(today):d>=start&&d<=end)&&(f==='all'||t.priority===f)}).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.done)-Number(b.done))}
-function bindDynamic(){$$('[data-toggle]').forEach(b=>b.onclick=async()=>{if(serverReady){const response=await fetch(`/api/tasks/${b.dataset.toggle}/toggle`,{method:'POST'});data=await response.json();render()}else{const t=data.tasks.find(x=>x.id==b.dataset.toggle);t.done=!t.done;render()}});$$('[data-delete-task]').forEach(b=>b.onclick=()=>{data.tasks=data.tasks.filter(x=>x.id!=b.dataset.deleteTask);render()});$$('[data-edit-task]').forEach(b=>b.onclick=()=>openTaskModal(data.tasks.find(x=>x.id==b.dataset.editTask)));$$('[data-edit-workout]').forEach(b=>b.onclick=()=>openWorkoutModal(data.workouts.find(x=>x.id==b.dataset.editWorkout)));$$('[data-delete-workout]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this workout entry?'))return;if(serverReady){const response=await fetch(`/api/workouts/${b.dataset.deleteWorkout}`,{method:'DELETE'});data=await response.json();render()}else{data.workouts=data.workouts.filter(x=>x.id!=b.dataset.deleteWorkout);render()}});$$('[data-note]').forEach(n=>n.onclick=()=>{selectedNoteId=+n.dataset.note;loadNote();render()})}
+function bindDynamic() {
+  $$('[data-toggle]').forEach(button => button.onclick = () => {
+    const task = data.tasks.find(item => item.id === Number(button.dataset.toggle));
+    if (!task) return;
+    task.done = !task.done;
+    if (task.done && task.repeat && task.repeat !== 'none') {
+      const next = new Date(task.date + 'T12:00:00');
+      if (task.repeat === 'daily') next.setDate(next.getDate() + 1);
+      if (task.repeat === 'weekly') next.setDate(next.getDate() + 7);
+      if (task.repeat === 'monthly') {
+        const day = next.getDate();
+        next.setDate(1);
+        next.setMonth(next.getMonth() + 1);
+        const last = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+        next.setDate(Math.min(day, last));
+      }
+      const date = iso(next);
+      if (!data.tasks.some(item => !item.done && item.title === task.title && item.date === date && item.repeat === task.repeat)) {
+        data.tasks.push({...task, id: Date.now(), done:false, date});
+      }
+    }
+    persistAndRender();
+  });
+  $$('[data-delete-task]').forEach(button => button.onclick = () => { data.tasks = data.tasks.filter(item => item.id !== Number(button.dataset.deleteTask)); persistAndRender(); });
+  $$('[data-edit-task]').forEach(button => button.onclick = () => openTaskModal(data.tasks.find(item => item.id === Number(button.dataset.editTask))));
+  $$('[data-edit-workout]').forEach(button => button.onclick = () => openWorkoutModal(data.workouts.find(item => item.id === Number(button.dataset.editWorkout))));
+  $$('[data-delete-workout]').forEach(button => button.onclick = () => {
+    if (!confirm('Delete this workout entry?')) return;
+    data.workouts = data.workouts.filter(item => item.id !== Number(button.dataset.deleteWorkout));
+    persistAndRender();
+  });
+  $$('[data-note]').forEach(button => button.onclick = () => { selectedNoteId = Number(button.dataset.note); loadNote(); render(); });
+}
 function openDialog(id){$(id).showModal()}; function closeDialogs(){$$('dialog').forEach(d=>d.close())}
 const routes = {home:'overview',tasks:'tasks',train:'workouts',notes:'notes',settings:'settings'};
 function showRoute(focus = true) {
@@ -64,7 +103,16 @@ sidebarToggle.onclick = () => {
 showRoute(false);
 const repeatField=document.createElement('label');repeatField.innerHTML='Repeat<select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>';$('#taskForm').insertBefore(repeatField,$('#taskForm .full')); function openTaskModal(task=null){editingTaskId=task?.id||null;$('#taskModal h3').textContent=task?'Edit task':'Add a task';$('#taskModal .muted').textContent=task?'EDIT ENTRY':'NEW ENTRY';$('#taskForm .full').textContent=task?'Save changes':'Create task';$('#taskName').value=task?.title||'';$('#taskDate').value=task?.date||iso(today);$('#taskPriority').value=task?.priority||'medium';$('#taskReminder').value=task?.reminder||'none';$('#taskRepeat').value=task?.repeat||'none';openDialog('#taskModal')}
 $('#quickAddBtn').onclick=$('#addTaskBtn').onclick=()=>openTaskModal(); function openWorkoutModal(workout=null){editingWorkoutId=workout?.id||null;$('#workoutModal h3').textContent=workout?'Edit workout':'Log a workout';$('#workoutModal .muted').textContent=workout?'EDIT SESSION':'TRAINING LOG';$('#workoutForm .full').textContent=workout?'Save changes':'Save workout';$('#workoutName').value=workout?.name||'';$('#workoutDate').value=workout?.date||iso(today);$('#workoutType').value=workout?.type||'Strength';$('#workoutDuration').value=workout?.duration||45;openDialog('#workoutModal')} $('#addWorkoutBtn').onclick=()=>openWorkoutModal();
-$$('[data-close]').forEach(b=>b.onclick=closeDialogs); $('#taskForm').onsubmit=e=>{e.preventDefault();const task={id:editingTaskId||Date.now(),title:$('#taskName').value,date:$('#taskDate').value,priority:$('#taskPriority').value,done:false,reminder:$('#taskReminder').value,repeat:$('#taskRepeat').value};if(editingTaskId){const existing=data.tasks.find(t=>t.id===editingTaskId);Object.assign(existing,task,{done:existing.done})}else data.tasks.push(task);editingTaskId=null;$('#taskForm').reset();closeDialogs();render()}; $('#workoutForm').onsubmit=async e=>{e.preventDefault();const workout={name:$('#workoutName').value.trim(),type:$('#workoutType').value,duration:+$('#workoutDuration').value,date:$('#workoutDate').value};if(serverReady&&editingWorkoutId){const response=await fetch(`/api/workouts/${editingWorkoutId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(workout)});data=await response.json()}else{data.workouts.unshift({id:editingWorkoutId||Date.now(),...workout})}editingWorkoutId=null;$('#workoutForm').reset();closeDialogs();render()};
+$$('[data-close]').forEach(b=>b.onclick=closeDialogs); $('#taskForm').onsubmit=e=>{e.preventDefault();const task={id:editingTaskId||Date.now(),title:$('#taskName').value,date:$('#taskDate').value,priority:$('#taskPriority').value,done:false,reminder:$('#taskReminder').value,repeat:$('#taskRepeat').value};if(editingTaskId){const existing=data.tasks.find(t=>t.id===editingTaskId);Object.assign(existing,task,{done:existing.done})}else data.tasks.push(task);editingTaskId=null;$('#taskForm').reset();closeDialogs();persistAndRender()}; $('#workoutForm').onsubmit = event => {
+  event.preventDefault();
+  const workout = {id:editingWorkoutId || Date.now(), name:$('#workoutName').value.trim(), type:$('#workoutType').value, duration:Number($('#workoutDuration').value), date:$('#workoutDate').value};
+  if (editingWorkoutId) Object.assign(data.workouts.find(item => item.id === editingWorkoutId), workout);
+  else data.workouts.unshift(workout);
+  editingWorkoutId = null;
+  $('#workoutForm').reset();
+  closeDialogs();
+  persistAndRender();
+};
 $('#taskFilter').onchange=render; $$('.segmented button').forEach(b=>b.onclick=()=>{$$('.segmented button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');currentRange=b.dataset.range;render()});
 function emptyState(title, detail, action = '', kind = '') {
   return `<div class="empty-state"><strong>${title}</strong><p>${detail}</p>${action ? `<button class="text-btn" data-empty-action="${kind}">${action}<span class="icon icon-arrow" aria-hidden="true"></span></button>` : ''}</div>`;
@@ -95,11 +143,18 @@ function refreshMetrics() {
 
 function loadMotivation(){fetch('/api/motivation').then(r=>r.json()).then(result=>{$('#motivationText').value=result.text||''}).catch(()=>{$('#motivationText').value=localStorage.getItem('taskflow-motivation')||''})}
 function saveMotivation(){const text=$('#motivationText').value;localStorage.setItem('taskflow-motivation',text);fetch('/api/motivation',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}).then(()=>{$('#motivationStatus').textContent='Saved to your database';setTimeout(()=>$('#motivationStatus').textContent='Saved to your database',1800)}).catch(()=>{$('#motivationStatus').textContent='Saved on this device'})}
-function loadNote(){const n=data.notes.find(x=>x.id===selectedNoteId);if(n){$('#noteTitle').value=n.title;$('#noteBody').value=n.body}else{$('#noteTitle').value='';$('#noteBody').value=''}} loadNote(); $('#saveNoteBtn').onclick=()=>{let n=data.notes.find(x=>x.id===selectedNoteId);if(!n){n={id:Date.now(),date:iso(today)};data.notes.unshift(n);selectedNoteId=n.id}n.title=$('#noteTitle').value||'Untitled note';n.body=$('#noteBody').value;render()}; $('#addNoteBtn').onclick=()=>{selectedNoteId=null;loadNote();$$('.note-tile').forEach(x=>x.classList.remove('selected'))};
-$('#reminderToggle').onclick=()=>{data.reminders=!data.reminders;render();if(data.reminders&&'Notification'in window)Notification.requestPermission()}; $('#notifyBtn').onclick=()=>{if('Notification'in window)Notification.requestPermission().then(()=>{data.reminders=true;render()})}; $('#installBtn').onclick=()=>{if(window.deferredPrompt){window.deferredPrompt.prompt()}else{alert('Use your browser menu and choose “Add to Home screen”.')}};
+function loadNote(){const n=data.notes.find(x=>x.id===selectedNoteId);if(n){$('#noteTitle').value=n.title;$('#noteBody').value=n.body}else{$('#noteTitle').value='';$('#noteBody').value=''}} loadNote(); $('#saveNoteBtn').onclick=()=>{let n=data.notes.find(x=>x.id===selectedNoteId);if(!n){n={id:Date.now(),date:iso(today)};data.notes.unshift(n);selectedNoteId=n.id}n.title=$('#noteTitle').value||'Untitled note';n.body=$('#noteBody').value;persistAndRender()}; $('#addNoteBtn').onclick=()=>{selectedNoteId=null;loadNote();$$('.note-tile').forEach(x=>x.classList.remove('selected'))};
+$('#reminderToggle').onclick=()=>{data.reminders=!data.reminders;persistAndRender();if(data.reminders&&'Notification'in window)Notification.requestPermission()}; $('#notifyBtn').onclick=()=>{if('Notification'in window)Notification.requestPermission().then(()=>{data.reminders=true;persistAndRender()})}; $('#installBtn').onclick=()=>{if(window.deferredPrompt){window.deferredPrompt.prompt()}else{alert('Use your browser menu and choose “Add to Home screen”.')}};
 $('#saveMotivation').onclick=saveMotivation; $('#shuffleMotivation').onclick=()=>{$('#motivationText').value=motivationQuotes[Math.floor(Math.random()*motivationQuotes.length)];saveMotivation()};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.deferredPrompt=e}); if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js'); render(); loadMotivation();
-fetch('/api/state').then(response=>{if(!response.ok)throw new Error('API unavailable');return response.json()}).then(serverData=>{data=serverData;selectedNoteId=data.notes[0]?.id;serverReady=true;loadNote();render()}).catch(()=>{console.warn('Running with local fallback until the backend is available.')});
+async function hydrate() {
+  data = await store.load();
+  selectedNoteId = selectedNoteId ?? data.notes[0]?.id;
+  loadNote();
+  render();
+}
+hydrate();
+window.addEventListener('online', hydrate);
 
 $('#homeLogWorkout').onclick = () => openWorkoutModal();
 document.addEventListener('click', event => { const button = event.target.closest('[data-empty-action]'); if(button?.dataset.emptyAction === 'task') openTaskModal(); });
